@@ -28,6 +28,7 @@ class ConverterScreen extends StatelessWidget {
             ConverterPalette.forCategory(controller.category);
 
         return Scaffold(
+          resizeToAvoidBottomInset: false,
           body: LayoutBuilder(
             builder: (BuildContext context, BoxConstraints constraints) {
               final bool isWideViewport = constraints.maxWidth >= 600;
@@ -70,32 +71,34 @@ class ConverterScreen extends StatelessWidget {
                       minHeight: math.max(0.0, constraints.maxHeight - 48.0),
                     ),
                     child: Center(
-                      child: AnimatedContainer(
-                        duration: AppMotion.theme,
-                        curve: AppMotion.standard,
+                      child: SizedBox(
                         width: 410,
                         height: cardHeight,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(20),
-                          boxShadow: [
-                            BoxShadow(
-                              color: palette.accent.withValues(alpha: 0.14),
-                              blurRadius: 42,
-                              offset: const Offset(0, 18),
-                            ),
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.08),
-                              blurRadius: 16,
-                              offset: const Offset(0, 6),
-                            ),
-                          ],
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        child: _ResponsiveSplitSurface(
-                          controller: controller,
-                          palette: palette,
-                          isFramedCard: true,
-                          availableHeight: cardHeight,
+                        child: AnimatedContainer(
+                          duration: AppMotion.theme,
+                          curve: AppMotion.standard,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(20),
+                            boxShadow: [
+                              BoxShadow(
+                                color: palette.accent.withValues(alpha: 0.14),
+                                blurRadius: 42,
+                                offset: const Offset(0, 18),
+                              ),
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.08),
+                                blurRadius: 16,
+                                offset: const Offset(0, 6),
+                              ),
+                            ],
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: _ResponsiveSplitSurface(
+                            controller: controller,
+                            palette: palette,
+                            isFramedCard: true,
+                            availableHeight: cardHeight,
+                          ),
                         ),
                       ),
                     ),
@@ -130,119 +133,111 @@ class _ResponsiveSplitSurface extends StatelessWidget {
     final double bottomSafeInset =
         isFramedCard ? 0 : MediaQuery.paddingOf(context).bottom;
 
-    final double minInteractiveHeight = 460.0 + topSafeInset + bottomSafeInset;
-    if (availableHeight < minInteractiveHeight) {
-      return SingleChildScrollView(
-        child: SizedBox(
-          height: minInteractiveHeight,
-          child: _buildSplitBody(
-            context,
-            minInteractiveHeight,
-            topSafeInset: topSafeInset,
-            bottomSafeInset: bottomSafeInset,
-          ),
-        ),
-      );
-    }
-    return _buildSplitBody(
-      context,
-      availableHeight,
-      topSafeInset: topSafeInset,
-      bottomSafeInset: bottomSafeInset,
-    );
-  }
+    final double minInteractiveHeight = 420.0 + topSafeInset + bottomSafeInset;
+    final double totalHeight = math.max(availableHeight, minInteractiveHeight);
+    final bool needsScroll = availableHeight < minInteractiveHeight;
 
-  Widget _buildSplitBody(
-    BuildContext context,
-    double totalHeight, {
-    required double topSafeInset,
-    required double bottomSafeInset,
-  }) {
     final double contentHeight = totalHeight - topSafeInset - bottomSafeInset;
     final double topHeight =
-        topSafeInset + (contentHeight * 0.48).roundToDouble();
+        topSafeInset + (contentHeight * 0.45).roundToDouble();
     final double bottomHeight = totalHeight - topHeight;
     final bool isId = controller.language == AppLanguage.id;
 
-    return GestureDetector(
-      behavior: HitTestBehavior.translucent,
-      onTap: () => FocusScope.of(context).unfocus(),
-      child: Stack(
-        children: [
-          Column(
+    return SingleChildScrollView(
+      physics: needsScroll
+          ? const ClampingScrollPhysics()
+          : const NeverScrollableScrollPhysics(),
+      child: SizedBox(
+        height: totalHeight,
+        child: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: () => FocusScope.of(context).unfocus(),
+          child: Stack(
             children: [
-              AnimatedContainer(
-                duration: AppMotion.theme,
-                curve: AppMotion.standard,
-                height: topHeight,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      palette.gradientStart,
-                      palette.gradientEnd,
-                    ],
-                  ),
-                ),
-                child: Padding(
-                  padding: EdgeInsets.only(top: topSafeInset),
-                  child: InputPane(
-                    rawInput: controller.rawInput,
-                    sourceUnit: controller.sourceUnit,
-                    availableUnits: controller.availableUnits,
-                    language: controller.language,
-                    result: controller.result,
-                    dropdownSurfaceColor: palette.dropdownSurface,
-                    header: ConverterHeader(
-                      category: controller.category,
-                      language: controller.language,
-                      dropdownBackgroundColor: palette.dropdownSurface,
-                      onCategoryChanged: controller.setCategory,
-                      onOpenPreferences: () => PreferencesSheet.show(
-                        context,
-                        controller: controller,
+              Column(
+                children: [
+                  SizedBox(
+                    height: topHeight,
+                    width: double.infinity,
+                    child: AnimatedContainer(
+                      duration: AppMotion.theme,
+                      curve: AppMotion.standard,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            palette.gradientStart,
+                            palette.gradientEnd,
+                          ],
+                        ),
+                      ),
+                      child: Padding(
+                        padding: EdgeInsets.only(top: topSafeInset),
+                        child: InputPane(
+                          rawInput: controller.topInput,
+                          sourceUnit: controller.sourceUnit,
+                          availableUnits: controller.availableUnits,
+                          language: controller.language,
+                          result: controller.result,
+                          showStatusNotice:
+                              controller.activeField == ActiveField.top,
+                          dropdownSurfaceColor: palette.dropdownSurface,
+                          header: ConverterHeader(
+                            category: controller.category,
+                            language: controller.language,
+                            dropdownBackgroundColor: palette.dropdownSurface,
+                            onCategoryChanged: controller.setCategory,
+                            onOpenPreferences: () => PreferencesSheet.show(
+                              context,
+                              controller: controller,
+                            ),
+                          ),
+                          onInputChanged: controller.setTopInput,
+                          onClearInput: controller.clearInput,
+                          onSourceUnitChanged: controller.setSourceUnit,
+                        ),
                       ),
                     ),
-                    onInputChanged: controller.setRawInput,
-                    onClearInput: controller.clearInput,
-                    onSourceUnitChanged: controller.setSourceUnit,
                   ),
-                ),
+                  Container(
+                    height: bottomHeight,
+                    width: double.infinity,
+                    color: AppTheme.surfaceWhite,
+                    child: Padding(
+                      padding: EdgeInsets.only(bottom: bottomSafeInset),
+                      child: OutputPane(
+                        rawInput: controller.bottomInput,
+                        result: controller.result,
+                        showStatusNotice:
+                            controller.activeField == ActiveField.bottom,
+                        targetUnit: controller.targetUnit,
+                        availableUnits: controller.availableUnits,
+                        language: controller.language,
+                        accentColor: palette.accent,
+                        accentLabelColor: palette.accentLabel,
+                        onInputChanged: controller.setBottomInput,
+                        onClearInput: controller.clearInput,
+                        onTargetUnitChanged: controller.setTargetUnit,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              Container(
-                height: bottomHeight,
-                width: double.infinity,
-                color: AppTheme.surfaceWhite,
-                child: Padding(
-                  padding: EdgeInsets.only(bottom: bottomSafeInset),
-                  child: OutputPane(
-                    result: controller.result,
-                    targetUnit: controller.targetUnit,
-                    availableUnits: controller.availableUnits,
-                    language: controller.language,
-                    accentColor: palette.accent,
-                    accentLabelColor: palette.accentLabel,
-                    onTargetUnitChanged: controller.setTargetUnit,
-                  ),
+              Positioned(
+                top: topHeight - 24,
+                right: 26,
+                child: SwapSeamButton(
+                  accentColor: palette.accent,
+                  tooltip: isId
+                      ? 'Tukar satuan asal dan tujuan'
+                      : 'Swap source and target units',
+                  onPressed: controller.swapUnits,
                 ),
               ),
             ],
           ),
-          Positioned(
-            top: topHeight - 24,
-            right: 26,
-            child: SwapSeamButton(
-              accentColor: palette.accent,
-              swapRevision: controller.swapRevision,
-              tooltip: isId
-                  ? 'Tukar satuan asal dan tujuan'
-                  : 'Swap source and target units',
-              onPressed: controller.swapUnits,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

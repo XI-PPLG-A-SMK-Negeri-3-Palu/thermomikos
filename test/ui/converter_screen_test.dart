@@ -21,6 +21,14 @@ void main() {
       await tester.pump();
 
       expect(find.text('212'), findsOneWidget);
+
+      await tester.enterText(
+        find.byKey(const Key('bottom_numeric_input_field')),
+        '32',
+      );
+      await tester.pump();
+
+      expect(controller.topInput, '0');
     });
 
     testWidgets('handles empty and non-numeric input safely without errors',
@@ -37,7 +45,7 @@ void main() {
       await tester.enterText(inputFinder, 'bukan_angka');
       await tester.pumpAndSettle();
       expect(find.text('Input harus berupa angka yang valid'), findsOneWidget);
-      expect(find.text('â€”'), findsOneWidget);
+      expect(find.text('—'), findsOneWidget);
     });
 
     testWidgets('swaps source and target units via seam swap button',

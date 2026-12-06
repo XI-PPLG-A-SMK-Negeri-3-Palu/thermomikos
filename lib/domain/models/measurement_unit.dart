@@ -4,13 +4,13 @@ import 'conversion_category.dart';
 enum MeasurementUnit {
   celcius(
     category: ConversionCategory.temperature,
-    symbol: 'Â°C',
+    symbol: '°C',
     labelId: 'Celcius',
     labelEn: 'Celsius',
   ),
   fahrenheit(
     category: ConversionCategory.temperature,
-    symbol: 'Â°F',
+    symbol: '°F',
     labelId: 'Fahrenheit',
     labelEn: 'Fahrenheit',
   ),
@@ -22,9 +22,9 @@ enum MeasurementUnit {
   ),
   reaumur(
     category: ConversionCategory.temperature,
-    symbol: 'Â°R',
-    labelId: 'RÃ©aumur',
-    labelEn: 'RÃ©aumur',
+    symbol: '°R',
+    labelId: 'Réaumur',
+    labelEn: 'Réaumur',
   ),
 
   kilometer(

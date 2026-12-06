@@ -41,8 +41,8 @@ class _ThermomikosAppState extends State<ThermomikosApp> {
       listenable: _controller,
       builder: (BuildContext context, Widget? child) {
         final String title = _controller.language == AppLanguage.id
-            ? 'Thermomikos â€” Konverter Suhu & Panjang'
-            : 'Thermomikos â€” Temperature & Length Converter';
+            ? 'Thermomikos — Konverter Suhu & Panjang'
+            : 'Thermomikos — Temperature & Length Converter';
         return MaterialApp(
           title: title,
           debugShowCheckedModeBanner: false,

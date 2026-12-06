@@ -8,6 +8,7 @@ class ConverterEngine {
   ConverterEngine._();
 
   static const double absoluteZeroCelsius = -273.15;
+  static const double maxInputMagnitude = 1e9;
 
   static double convert({
     required MeasurementUnit from,
@@ -50,18 +51,27 @@ class ConverterEngine {
         formattedOutput: parsed.status == ConversionStatus.empty ||
                 parsed.status == ConversionStatus.incomplete
             ? '0'
-            : 'â€”',
+            : '—',
         formulaHint: genericFormula(from: from, to: to),
       );
     }
 
     final double inputValue = parsed.value!;
+    if (inputValue.abs() > maxInputMagnitude) {
+      return ConversionResult(
+        status: ConversionStatus.overflow,
+        inputValue: inputValue,
+        formattedOutput: '—',
+        formulaHint: genericFormula(from: from, to: to),
+      );
+    }
+
     final double converted = convert(from: from, to: to, value: inputValue);
     if (!converted.isFinite) {
       return ConversionResult(
         status: ConversionStatus.overflow,
         inputValue: inputValue,
-        formattedOutput: 'â€”',
+        formattedOutput: '—',
         formulaHint: genericFormula(from: from, to: to),
       );
     }
@@ -112,26 +122,26 @@ class ConverterEngine {
 
     return switch ((from, to)) {
       (MeasurementUnit.celcius, MeasurementUnit.fahrenheit) =>
-        'Â°F = (Â°C Ã— 9/5) + 32',
-      (MeasurementUnit.celcius, MeasurementUnit.kelvin) => 'K = Â°C + 273.15',
-      (MeasurementUnit.celcius, MeasurementUnit.reaumur) => 'Â°R = Â°C Ã— 4/5',
+        '°F = (°C × 9/5) + 32',
+      (MeasurementUnit.celcius, MeasurementUnit.kelvin) => 'K = °C + 273.15',
+      (MeasurementUnit.celcius, MeasurementUnit.reaumur) => '°R = °C × 4/5',
       (MeasurementUnit.fahrenheit, MeasurementUnit.celcius) =>
-        'Â°C = (Â°F âˆ’ 32) Ã— 5/9',
+        '°C = (°F − 32) × 5/9',
       (MeasurementUnit.fahrenheit, MeasurementUnit.kelvin) =>
-        'K = (Â°F âˆ’ 32) Ã— 5/9 + 273.15',
+        'K = (°F − 32) × 5/9 + 273.15',
       (MeasurementUnit.fahrenheit, MeasurementUnit.reaumur) =>
-        'Â°R = (Â°F âˆ’ 32) Ã— 4/9',
-      (MeasurementUnit.kelvin, MeasurementUnit.celcius) => 'Â°C = K âˆ’ 273.15',
+        '°R = (°F − 32) × 4/9',
+      (MeasurementUnit.kelvin, MeasurementUnit.celcius) => '°C = K − 273.15',
       (MeasurementUnit.kelvin, MeasurementUnit.fahrenheit) =>
-        'Â°F = (K âˆ’ 273.15) Ã— 9/5 + 32',
+        '°F = (K − 273.15) × 9/5 + 32',
       (MeasurementUnit.kelvin, MeasurementUnit.reaumur) =>
-        'Â°R = (K âˆ’ 273.15) Ã— 4/5',
-      (MeasurementUnit.reaumur, MeasurementUnit.celcius) => 'Â°C = Â°R Ã— 5/4',
+        '°R = (K − 273.15) × 4/5',
+      (MeasurementUnit.reaumur, MeasurementUnit.celcius) => '°C = °R × 5/4',
       (MeasurementUnit.reaumur, MeasurementUnit.fahrenheit) =>
-        'Â°F = (Â°R Ã— 9/4) + 32',
+        '°F = (°R × 9/4) + 32',
       (MeasurementUnit.reaumur, MeasurementUnit.kelvin) =>
-        'K = (Â°R Ã— 5/4) + 273.15',
-      _ => '${to.symbol} â† ${from.symbol}',
+        'K = (°R × 5/4) + 273.15',
+      _ => '${to.symbol} ← ${from.symbol}',
     };
   }
 

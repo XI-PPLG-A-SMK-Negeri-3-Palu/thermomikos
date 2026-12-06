@@ -6,13 +6,11 @@ class SwapSeamButton extends StatefulWidget {
   const SwapSeamButton({
     super.key,
     required this.accentColor,
-    required this.swapRevision,
     required this.tooltip,
     required this.onPressed,
   });
 
   final Color accentColor;
-  final int swapRevision;
   final String tooltip;
   final VoidCallback onPressed;
 
@@ -36,7 +34,7 @@ class _SwapSeamButtonState extends State<SwapSeamButton> {
       child: Tooltip(
         message: widget.tooltip,
         child: AnimatedScale(
-          scale: _isPressed ? 0.92 : 1.0,
+          scale: _isPressed ? 0.94 : 1.0,
           duration: AppMotion.fast,
           curve: AppMotion.standard,
           child: AnimatedContainer(
@@ -52,9 +50,9 @@ class _SwapSeamButtonState extends State<SwapSeamButton> {
               ),
               boxShadow: [
                 BoxShadow(
-                  color: widget.accentColor.withValues(alpha: 0.22),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6),
+                  color: widget.accentColor.withValues(alpha: 0.2),
+                  blurRadius: 14,
+                  offset: const Offset(0, 5),
                 ),
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.06),
@@ -76,15 +74,10 @@ class _SwapSeamButtonState extends State<SwapSeamButton> {
                 splashColor: widget.accentColor.withValues(alpha: 0.14),
                 highlightColor: widget.accentColor.withValues(alpha: 0.08),
                 child: Center(
-                  child: AnimatedRotation(
-                    turns: widget.swapRevision * 0.5,
-                    duration: AppMotion.swap,
-                    curve: AppMotion.emphasized,
-                    child: Icon(
-                      Icons.swap_vert_rounded,
-                      size: 24,
-                      color: widget.accentColor,
-                    ),
+                  child: Icon(
+                    Icons.swap_vert_rounded,
+                    size: 24,
+                    color: widget.accentColor,
                   ),
                 ),
               ),

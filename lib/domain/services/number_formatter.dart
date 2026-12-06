@@ -10,7 +10,7 @@ class NumberFormatter {
     PrecisionMode mode = PrecisionMode.auto,
   }) {
     if (!value.isFinite) {
-      return 'â€”';
+      return '—';
     }
     if (value == 0 || value.abs() < _zeroEpsilon) {
       return '0';
@@ -18,7 +18,7 @@ class NumberFormatter {
 
     final double cleaned = double.parse(value.toStringAsPrecision(12));
     if (!cleaned.isFinite) {
-      return 'â€”';
+      return '—';
     }
     if (cleaned == 0) {
       return '0';

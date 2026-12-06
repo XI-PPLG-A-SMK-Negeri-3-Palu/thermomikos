@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import '../../app/theme/app_theme.dart';
 import '../../domain/models/app_language.dart';
 import '../../domain/models/conversion_category.dart';
+import 'animated_dropdown_menu.dart';
 
-class ConverterHeader extends StatelessWidget {
+class ConverterHeader extends StatefulWidget {
   const ConverterHeader({
     super.key,
     required this.category,
@@ -21,10 +22,51 @@ class ConverterHeader extends StatelessWidget {
   final VoidCallback onOpenPreferences;
 
   @override
+  State<ConverterHeader> createState() => _ConverterHeaderState();
+}
+
+class _ConverterHeaderState extends State<ConverterHeader> {
+  final GlobalKey _categoryAnchorKey = GlobalKey();
+  bool _isCategoryOpen = false;
+
+  Future<void> _openCategoryMenu() async {
+    FocusScope.of(context).unfocus();
+    setState(() => _isCategoryOpen = true);
+
+    final ConversionCategory? selected =
+        await showAnimatedDropdownMenu<ConversionCategory>(
+      context: context,
+      anchorKey: _categoryAnchorKey,
+      selectedValue: widget.category,
+      backgroundColor: widget.dropdownBackgroundColor,
+      textColor: Colors.white,
+      minWidth: 164,
+      alignCenter: true,
+      options: ConversionCategory.values
+          .map(
+            (ConversionCategory c) => DropdownMenuOption<ConversionCategory>(
+              value: c,
+              label: c.label(widget.language),
+            ),
+          )
+          .toList(growable: false),
+    );
+
+    if (mounted) {
+      setState(() => _isCategoryOpen = false);
+      if (selected != null && selected != widget.category) {
+        widget.onCategoryChanged(selected);
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final IconData categoryIcon = category == ConversionCategory.temperature
-        ? Icons.thermostat_rounded
-        : Icons.straighten_rounded;
+    final IconData categoryIcon =
+        widget.category == ConversionCategory.temperature
+            ? Icons.thermostat_rounded
+            : Icons.straighten_rounded;
+    final String categoryLabel = widget.category.label(widget.language);
 
     return SizedBox(
       height: 44,
@@ -55,7 +97,7 @@ class ConverterHeader extends StatelessWidget {
                   },
                   child: Icon(
                     categoryIcon,
-                    key: ValueKey<ConversionCategory>(category),
+                    key: ValueKey<ConversionCategory>(widget.category),
                     color: Colors.white,
                     size: 19,
                   ),
@@ -64,76 +106,70 @@ class ConverterHeader extends StatelessWidget {
             ),
           ),
           Semantics(
-            label: language == AppLanguage.id
+            button: true,
+            label: widget.language == AppLanguage.id
                 ? 'Pilih kategori konversi'
                 : 'Select conversion category',
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<ConversionCategory>(
-                key: const Key('category_dropdown'),
-                value: category,
-                dropdownColor: dropdownBackgroundColor,
-                borderRadius: BorderRadius.circular(12),
-                elevation: 4,
-                icon: const SizedBox.shrink(),
-                iconSize: 0,
-                onChanged: (ConversionCategory? next) {
-                  if (next != null) {
-                    onCategoryChanged(next);
-                  }
-                },
-                selectedItemBuilder: (BuildContext context) {
-                  return ConversionCategory.values.map((ConversionCategory c) {
-                    return Row(
+            child: Container(
+              key: _categoryAnchorKey,
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  key: const Key('category_dropdown'),
+                  onTap: _openCategoryMenu,
+                  borderRadius: BorderRadius.circular(12),
+                  splashColor: Colors.white.withValues(alpha: 0.16),
+                  highlightColor: Colors.white.withValues(alpha: 0.08),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          c.label(language),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 20,
-                            fontWeight: FontWeight.w500,
-                            letterSpacing: 0.2,
+                        AnimatedSwitcher(
+                          duration: AppMotion.fast,
+                          switchInCurve: AppMotion.standard,
+                          switchOutCurve: AppMotion.standard,
+                          child: Text(
+                            categoryLabel,
+                            key: ValueKey<String>(categoryLabel),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w500,
+                              letterSpacing: 0.2,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 4),
-                        const Icon(
-                          Icons.keyboard_arrow_down_rounded,
-                          color: Colors.white,
-                          size: 20,
+                        AnimatedRotation(
+                          turns: _isCategoryOpen ? 0.5 : 0.0,
+                          duration: AppMotion.unitSwitch,
+                          curve: AppMotion.emphasized,
+                          child: const Icon(
+                            Icons.keyboard_arrow_down_rounded,
+                            color: Colors.white,
+                            size: 20,
+                          ),
                         ),
                       ],
-                    );
-                  }).toList(growable: false);
-                },
-                items: ConversionCategory.values.map((ConversionCategory c) {
-                  final bool isSelected = c == category;
-                  return DropdownMenuItem<ConversionCategory>(
-                    value: c,
-                    child: Text(
-                      c.label(language),
-                      style: TextStyle(
-                        color: Colors.white.withValues(
-                          alpha: isSelected ? 1.0 : 0.84,
-                        ),
-                        fontSize: 15,
-                        fontWeight:
-                            isSelected ? FontWeight.w600 : FontWeight.w400,
-                      ),
                     ),
-                  );
-                }).toList(growable: false),
+                  ),
+                ),
               ),
             ),
           ),
           Align(
             alignment: Alignment.centerRight,
             child: Tooltip(
-              message: language == AppLanguage.id
+              message: widget.language == AppLanguage.id
                   ? 'Preferensi & rumus'
                   : 'Preferences & formulas',
               child: InkWell(
                 key: const Key('preferences_button'),
-                onTap: onOpenPreferences,
+                onTap: widget.onOpenPreferences,
                 borderRadius: BorderRadius.circular(10),
                 child: const SizedBox(
                   width: 40,

@@ -15,7 +15,17 @@ void main() {
       controller.setSourceUnit(MeasurementUnit.fahrenheit);
       expect(controller.sourceUnit, MeasurementUnit.fahrenheit);
       expect(controller.targetUnit, MeasurementUnit.celcius);
-      expect(controller.swapRevision, 1);
+    });
+
+    test('supports bidirectional conversion from bottom to top', () {
+      final controller = ConverterController();
+      controller.setBottomInput('212');
+      expect(controller.activeField, ActiveField.bottom);
+      expect(controller.topInput, '100');
+
+      controller.setTopInput('0');
+      expect(controller.activeField, ActiveField.top);
+      expect(controller.bottomInput, '32');
     });
 
     test('preserves independent state per category', () {
@@ -31,10 +41,11 @@ void main() {
       expect(controller.result.formattedOutput, '77');
     });
 
-    test('clearInput resets active input and updates result status', () {
+    test('clearInput resets both top and bottom inputs', () {
       final controller = ConverterController();
       controller.clearInput();
-      expect(controller.rawInput, isEmpty);
+      expect(controller.topInput, isEmpty);
+      expect(controller.bottomInput, isEmpty);
       expect(controller.result.status, ConversionStatus.empty);
     });
 

@@ -6,16 +6,21 @@ import '../domain/models/conversion_result.dart';
 import '../domain/models/measurement_unit.dart';
 import '../domain/services/converter_engine.dart';
 
+enum ActiveField { top, bottom }
+
 class _CategoryState {
   _CategoryState({
     required this.sourceUnit,
     required this.targetUnit,
-    required this.rawInput,
+    required this.topInput,
+    required this.bottomInput,
   });
 
   MeasurementUnit sourceUnit;
   MeasurementUnit targetUnit;
-  String rawInput;
+  String topInput;
+  String bottomInput;
+  ActiveField activeField = ActiveField.top;
 }
 
 class ConverterController extends ChangeNotifier {
@@ -30,15 +35,17 @@ class ConverterController extends ChangeNotifier {
           ConversionCategory.temperature: _CategoryState(
             sourceUnit: MeasurementUnit.celcius,
             targetUnit: MeasurementUnit.fahrenheit,
-            rawInput: '10',
+            topInput: '10',
+            bottomInput: '50',
           ),
           ConversionCategory.length: _CategoryState(
             sourceUnit: MeasurementUnit.meter,
             targetUnit: MeasurementUnit.centimeter,
-            rawInput: '1',
+            topInput: '1',
+            bottomInput: '100',
           ),
         } {
-    _result = _computeResult();
+    _recompute();
   }
 
   final Map<ConversionCategory, _CategoryState> _categoryStates;
@@ -46,19 +53,20 @@ class ConverterController extends ChangeNotifier {
   ConversionCategory _category;
   PrecisionMode _precision;
   AppLanguage _language;
-  int _swapRevision = 0;
   late ConversionResult _result;
 
   ConversionCategory get category => _category;
   PrecisionMode get precision => _precision;
   AppLanguage get language => _language;
-  int get swapRevision => _swapRevision;
 
   _CategoryState get _active => _categoryStates[_category]!;
 
   MeasurementUnit get sourceUnit => _active.sourceUnit;
   MeasurementUnit get targetUnit => _active.targetUnit;
-  String get rawInput => _active.rawInput;
+  ActiveField get activeField => _active.activeField;
+  String get topInput => _active.topInput;
+  String get bottomInput => _active.bottomInput;
+  String get rawInput => _active.topInput;
   ConversionResult get result => _result;
 
   List<MeasurementUnit> get availableUnits =>
@@ -77,7 +85,6 @@ class ConverterController extends ChangeNotifier {
     }
     if (unit == _active.targetUnit) {
       _active.targetUnit = _active.sourceUnit;
-      _swapRevision++;
     }
     _active.sourceUnit = unit;
     _recompute();
@@ -90,26 +97,40 @@ class ConverterController extends ChangeNotifier {
     }
     if (unit == _active.sourceUnit) {
       _active.sourceUnit = _active.targetUnit;
-      _swapRevision++;
     }
     _active.targetUnit = unit;
     _recompute();
     notifyListeners();
   }
 
-  void setRawInput(String value) {
-    if (_active.rawInput == value) return;
-    _active.rawInput = value;
+  void setTopInput(String value) {
+    if (_active.activeField == ActiveField.top && _active.topInput == value) {
+      return;
+    }
+    _active.activeField = ActiveField.top;
+    _active.topInput = value;
     _recompute();
     notifyListeners();
   }
+
+  void setBottomInput(String value) {
+    if (_active.activeField == ActiveField.bottom &&
+        _active.bottomInput == value) {
+      return;
+    }
+    _active.activeField = ActiveField.bottom;
+    _active.bottomInput = value;
+    _recompute();
+    notifyListeners();
+  }
+
+  void setRawInput(String value) => setTopInput(value);
 
   void swapUnits() {
     if (_active.sourceUnit == _active.targetUnit) return;
     final MeasurementUnit previousSource = _active.sourceUnit;
     _active.sourceUnit = _active.targetUnit;
     _active.targetUnit = previousSource;
-    _swapRevision++;
     _recompute();
     notifyListeners();
   }
@@ -128,23 +149,40 @@ class ConverterController extends ChangeNotifier {
   }
 
   void clearInput() {
-    if (_active.rawInput.isEmpty) return;
-    _active.rawInput = '';
+    if (_active.topInput.isEmpty && _active.bottomInput.isEmpty) return;
+    _active.topInput = '';
+    _active.bottomInput = '';
     _recompute();
     notifyListeners();
   }
 
-  ConversionResult _computeResult() {
-    final _CategoryState active = _active;
-    return ConverterEngine.evaluate(
-      rawInput: active.rawInput,
-      from: active.sourceUnit,
-      to: active.targetUnit,
-      precision: _precision,
-    );
+  String _derivedTextFor(ConversionResult evaluated) {
+    if (evaluated.isValid) return evaluated.formattedOutput;
+    if (evaluated.status == ConversionStatus.empty ||
+        evaluated.status == ConversionStatus.incomplete) {
+      return '';
+    }
+    return '—';
   }
 
   void _recompute() {
-    _result = _computeResult();
+    final _CategoryState active = _active;
+    if (active.activeField == ActiveField.top) {
+      _result = ConverterEngine.evaluate(
+        rawInput: active.topInput,
+        from: active.sourceUnit,
+        to: active.targetUnit,
+        precision: _precision,
+      );
+      active.bottomInput = _derivedTextFor(_result);
+    } else {
+      _result = ConverterEngine.evaluate(
+        rawInput: active.bottomInput,
+        from: active.targetUnit,
+        to: active.sourceUnit,
+        precision: _precision,
+      );
+      active.topInput = _derivedTextFor(_result);
+    }
   }
 }

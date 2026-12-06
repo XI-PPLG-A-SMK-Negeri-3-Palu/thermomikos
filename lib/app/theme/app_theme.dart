@@ -5,13 +5,12 @@ import '../../domain/models/conversion_category.dart';
 class AppMotion {
   AppMotion._();
 
-  static const Duration fast = Duration(milliseconds: 140);
-  static const Duration unitSwitch = Duration(milliseconds: 200);
-  static const Duration swap = Duration(milliseconds: 300);
-  static const Duration theme = Duration(milliseconds: 340);
+  static const Duration fast = Duration(milliseconds: 120);
+  static const Duration unitSwitch = Duration(milliseconds: 160);
+  static const Duration theme = Duration(milliseconds: 240);
 
   static const Curve standard = Curves.easeOutCubic;
-  static const Curve emphasized = Curves.easeInOutCubicEmphasized;
+  static const Curve emphasized = Curves.easeOutCubic;
 }
 
 class ConverterPalette {

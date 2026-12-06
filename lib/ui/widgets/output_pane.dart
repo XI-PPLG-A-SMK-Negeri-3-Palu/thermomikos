@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -12,21 +10,29 @@ import 'unit_dropdown.dart';
 class OutputPane extends StatefulWidget {
   const OutputPane({
     super.key,
+    required this.rawInput,
     required this.result,
+    required this.showStatusNotice,
     required this.targetUnit,
     required this.availableUnits,
     required this.language,
     required this.accentColor,
     required this.accentLabelColor,
+    required this.onInputChanged,
+    required this.onClearInput,
     required this.onTargetUnitChanged,
   });
 
+  final String rawInput;
   final ConversionResult result;
+  final bool showStatusNotice;
   final MeasurementUnit targetUnit;
   final List<MeasurementUnit> availableUnits;
   final AppLanguage language;
   final Color accentColor;
   final Color accentLabelColor;
+  final ValueChanged<String> onInputChanged;
+  final VoidCallback onClearInput;
   final ValueChanged<MeasurementUnit> onTargetUnitChanged;
 
   @override
@@ -34,55 +40,79 @@ class OutputPane extends StatefulWidget {
 }
 
 class _OutputPaneState extends State<OutputPane> {
-  bool _recentlyCopied = false;
-  Timer? _copiedResetTimer;
+  late final TextEditingController _textController;
+
+  @override
+  void initState() {
+    super.initState();
+    _textController = TextEditingController(text: widget.rawInput);
+  }
+
+  @override
+  void didUpdateWidget(covariant OutputPane oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.rawInput != _textController.text) {
+      _textController.value = TextEditingValue(
+        text: widget.rawInput,
+        selection: TextSelection.collapsed(offset: widget.rawInput.length),
+      );
+    }
+  }
 
   @override
   void dispose() {
-    _copiedResetTimer?.cancel();
+    _textController.dispose();
     super.dispose();
   }
 
-  Future<void> _copyResult(BuildContext context) async {
-    if (!widget.result.isValid) return;
-    await Clipboard.setData(ClipboardData(text: widget.result.formattedOutput));
-    if (!context.mounted) return;
+  String? _statusMessage() {
+    if (!widget.showStatusNotice) return null;
+    final bool isId = widget.language == AppLanguage.id;
+    switch (widget.result.status) {
+      case ConversionStatus.invalid:
+        return isId
+            ? 'Input harus berupa angka yang valid'
+            : 'Please enter a valid number';
+      case ConversionStatus.overflow:
+        return isId
+            ? 'Maksimal 1 miliar (1.000.000.000)'
+            : 'Maximum allowed value is 1 billion';
+      case ConversionStatus.valid:
+        if (widget.result.isBelowAbsoluteZero) {
+          return isId
+              ? 'Di bawah nol mutlak (0 K)'
+              : 'Below absolute zero (0 K)';
+        }
+        if (widget.result.isNegativeLength) {
+          return isId
+              ? 'Panjang umumnya bernilai positif'
+              : 'Length is normally positive';
+        }
+        return null;
+      case ConversionStatus.empty:
+      case ConversionStatus.incomplete:
+        return null;
+    }
+  }
 
-    _copiedResetTimer?.cancel();
-    setState(() => _recentlyCopied = true);
-    _copiedResetTimer = Timer(const Duration(milliseconds: 1400), () {
-      if (mounted) {
-        setState(() => _recentlyCopied = false);
-      }
-    });
-
-    final String copiedText = widget.language == AppLanguage.id
-        ? 'Hasil disalin: ${widget.result.formattedOutput} ${widget.targetUnit.symbol}'
-        : 'Copied: ${widget.result.formattedOutput} ${widget.targetUnit.symbol}';
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-          content: Text(copiedText),
-          duration: const Duration(milliseconds: 1600),
-        ),
-      );
+  double _fontSizeFor(String text) {
+    final int len = text.length;
+    if (len <= 7) return 42;
+    if (len <= 10) return 34;
+    return 28;
   }
 
   @override
   Widget build(BuildContext context) {
     final bool isId = widget.language == AppLanguage.id;
-    final bool isMuted = !widget.result.isValid;
-    final Color outputColor = isMuted
+    final bool isMuted = !widget.result.isValid && !widget.showStatusNotice;
+    final bool hasInput = widget.rawInput.isNotEmpty;
+    final String? statusNotice = _statusMessage();
+    final double fontSize = _fontSizeFor(widget.rawInput);
+
+    final Color textColor = isMuted
         ? AppTheme.mutedSlate.withValues(alpha: 0.45)
         : widget.accentColor;
-    final Color underlineColor = isMuted
-        ? AppTheme.hairline
-        : widget.accentColor.withValues(alpha: 0.65);
 
     final String footerText = widget.result.status == ConversionStatus.empty
         ? (isId
@@ -91,92 +121,87 @@ class _OutputPaneState extends State<OutputPane> {
         : widget.result.formulaHint;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(26, 28, 26, 20),
+      padding: const EdgeInsets.fromLTRB(26, 36, 26, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Spacer(flex: 2),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Expanded(
                 flex: 11,
                 child: Semantics(
-                  liveRegion: true,
                   label: isId
-                      ? 'Hasil konversi: ${widget.result.formattedOutput} ${widget.targetUnit.label(widget.language)}'
-                      : 'Converted value: ${widget.result.formattedOutput} ${widget.targetUnit.label(widget.language)}',
-                  child: Tooltip(
-                    message: widget.result.isValid
-                        ? (isId
-                            ? 'Ketuk untuk menyalin hasil'
-                            : 'Tap to copy result')
-                        : '',
-                    child: InkWell(
-                      key: const Key('copy_output_area'),
-                      onTap: widget.result.isValid
-                          ? () => _copyResult(context)
-                          : null,
-                      borderRadius: BorderRadius.circular(6),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          SizedBox(
-                            height: 52,
-                            child: Align(
-                              alignment: Alignment.bottomLeft,
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: Alignment.centerLeft,
-                                child: AnimatedSwitcher(
-                                  duration: AppMotion.unitSwitch,
-                                  switchInCurve: AppMotion.standard,
-                                  switchOutCurve: AppMotion.standard,
-                                  transitionBuilder: (
-                                    Widget child,
-                                    Animation<double> animation,
-                                  ) {
-                                    return FadeTransition(
-                                      opacity: animation,
-                                      child: SlideTransition(
-                                        position: Tween<Offset>(
-                                          begin: const Offset(0, 0.14),
-                                          end: Offset.zero,
-                                        ).animate(animation),
-                                        child: child,
-                                      ),
-                                    );
-                                  },
-                                  child: Text(
-                                    widget.result.formattedOutput,
-                                    key: ValueKey<String>(
-                                      '${widget.result.formattedOutput}_${outputColor.toARGB32()}',
-                                    ),
-                                    maxLines: 1,
-                                    style: TextStyle(
-                                      color: outputColor,
-                                      fontSize: 42,
-                                      fontWeight: FontWeight.w600,
-                                      fontStyle: FontStyle.italic,
-                                      height: 1.15,
-                                      fontFeatures: const [
-                                        FontFeature.tabularFigures(),
-                                      ],
-                                    ),
-                                  ),
+                      ? 'Nilai satuan tujuan'
+                      : 'Target unit numeric value',
+                  textField: true,
+                  child: TextField(
+                    key: const Key('bottom_numeric_input_field'),
+                    controller: _textController,
+                    onChanged: widget.onInputChanged,
+                    inputFormatters: [
+                      LengthLimitingTextInputFormatter(15),
+                    ],
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                      signed: true,
+                    ),
+                    textInputAction: TextInputAction.done,
+                    cursorColor: widget.accentColor,
+                    cursorWidth: 2,
+                    style: TextStyle(
+                      color: textColor,
+                      fontSize: fontSize,
+                      fontWeight: FontWeight.w600,
+                      fontStyle: FontStyle.italic,
+                      height: 1.15,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                    decoration: InputDecoration(
+                      isDense: true,
+                      contentPadding: const EdgeInsets.only(bottom: 8, top: 4),
+                      hintText: '0',
+                      hintStyle: TextStyle(
+                        color: AppTheme.mutedSlate.withValues(alpha: 0.35),
+                        fontSize: 42,
+                        fontWeight: FontWeight.w600,
+                        fontStyle: FontStyle.italic,
+                      ),
+                      suffixIconConstraints: const BoxConstraints(
+                        minWidth: 28,
+                        minHeight: 28,
+                      ),
+                      suffixIcon: AnimatedSwitcher(
+                        duration: AppMotion.fast,
+                        child: hasInput
+                            ? IconButton(
+                                key: const Key('clear_bottom_input_button'),
+                                onPressed: widget.onClearInput,
+                                tooltip: isId ? 'Hapus input' : 'Clear input',
+                                padding: EdgeInsets.zero,
+                                visualDensity: VisualDensity.compact,
+                                icon: Icon(
+                                  Icons.close_rounded,
+                                  size: 20,
+                                  color: widget.accentColor
+                                      .withValues(alpha: 0.7),
                                 ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          AnimatedContainer(
-                            duration: AppMotion.unitSwitch,
-                            curve: AppMotion.standard,
-                            height: 1.5,
-                            color: underlineColor,
-                          ),
-                        ],
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                      enabledBorder: UnderlineInputBorder(
+                        borderSide: BorderSide(
+                          color: isMuted
+                              ? AppTheme.hairline
+                              : widget.accentColor.withValues(alpha: 0.55),
+                          width: 1.5,
+                        ),
+                      ),
+                      focusedBorder: UnderlineInputBorder(
+                        borderSide: BorderSide(
+                          color: widget.accentColor,
+                          width: 2.0,
+                        ),
                       ),
                     ),
                   ),
@@ -203,45 +228,55 @@ class _OutputPaneState extends State<OutputPane> {
               ),
             ],
           ),
-          const Spacer(flex: 3),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  key: const Key('formula_hint_text'),
-                  footerText,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppTheme.mutedSlate,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w500,
-                    fontFeatures: [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ),
-              if (widget.result.isValid)
-                IconButton(
-                  key: const Key('copy_output_button'),
-                  onPressed: () => _copyResult(context),
-                  icon: AnimatedSwitcher(
-                    duration: AppMotion.fast,
-                    switchInCurve: AppMotion.standard,
-                    child: Icon(
-                      _recentlyCopied
-                          ? Icons.check_rounded
-                          : Icons.content_copy_rounded,
-                      key: ValueKey<bool>(_recentlyCopied),
-                      size: 16,
-                      color: _recentlyCopied
-                          ? widget.accentColor
-                          : AppTheme.mutedSlate.withValues(alpha: 0.85),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 20,
+            child: AnimatedSwitcher(
+              duration: AppMotion.fast,
+              child: statusNotice == null
+                  ? const SizedBox.shrink()
+                  : Align(
+                      key: ValueKey<String>(statusNotice),
+                      alignment: Alignment.centerLeft,
+                      child: Row(
+                        children: [
+                          Icon(
+                            widget.result.hasError
+                                ? Icons.error_outline_rounded
+                                : Icons.info_outline_rounded,
+                            size: 14,
+                            color: widget.accentColor,
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              statusNotice,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: widget.accentColor,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  tooltip: isId ? 'Salin hasil' : 'Copy result',
-                  visualDensity: VisualDensity.compact,
-                ),
-            ],
+            ),
+          ),
+          const Spacer(flex: 3),
+          Text(
+            key: const Key('formula_hint_text'),
+            footerText,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: AppTheme.mutedSlate,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w500,
+              fontFeatures: [FontFeature.tabularFigures()],
+            ),
           ),
         ],
       ),

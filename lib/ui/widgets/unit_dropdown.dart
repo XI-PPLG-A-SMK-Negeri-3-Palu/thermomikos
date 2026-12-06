@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../app/theme/app_theme.dart';
 import '../../domain/models/app_language.dart';
 import '../../domain/models/measurement_unit.dart';
+import 'animated_dropdown_menu.dart';
 
-class UnitDropdown extends StatelessWidget {
+class UnitDropdown extends StatefulWidget {
   const UnitDropdown({
     super.key,
     required this.value,
@@ -26,89 +28,106 @@ class UnitDropdown extends StatelessWidget {
   final ValueChanged<MeasurementUnit> onChanged;
 
   @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      label: semanticLabel,
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<MeasurementUnit>(
-          value: value,
-          isExpanded: true,
-          dropdownColor: dropdownBackgroundColor,
-          borderRadius: BorderRadius.circular(12),
-          elevation: 4,
-          icon: const SizedBox.shrink(),
-          iconSize: 0,
-          menuMaxHeight: 280,
-          onChanged: (MeasurementUnit? next) {
-            if (next != null) {
-              onChanged(next);
-            }
-          },
-          selectedItemBuilder: (BuildContext context) {
-            return items.map((MeasurementUnit unit) {
-              return Align(
-                alignment: Alignment.centerLeft,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.arrow_drop_down_rounded,
-                      size: 20,
-                      color: textColor,
-                    ),
-                    const SizedBox(width: 4),
-                    Flexible(
-                      child: Text(
-                        unit.label(language),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: textColor,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                          letterSpacing: 0.1,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }).toList(growable: false);
-          },
-          items: items.map((MeasurementUnit unit) {
-            final bool isSelected = unit == value;
-            return DropdownMenuItem<MeasurementUnit>(
+  State<UnitDropdown> createState() => _UnitDropdownState();
+}
+
+class _UnitDropdownState extends State<UnitDropdown> {
+  final GlobalKey _anchorKey = GlobalKey();
+  bool _isOpen = false;
+
+  Future<void> _openMenu() async {
+    FocusScope.of(context).unfocus();
+    setState(() => _isOpen = true);
+
+    final MeasurementUnit? selected =
+        await showAnimatedDropdownMenu<MeasurementUnit>(
+      context: context,
+      anchorKey: _anchorKey,
+      selectedValue: widget.value,
+      backgroundColor: widget.dropdownBackgroundColor,
+      textColor: widget.dropdownItemTextColor,
+      minWidth: 184,
+      options: widget.items
+          .map(
+            (MeasurementUnit unit) => DropdownMenuOption<MeasurementUnit>(
               value: unit,
-              child: Row(
-                children: [
-                  Expanded(
+              label: unit.label(widget.language),
+              trailing: unit.symbol,
+            ),
+          )
+          .toList(growable: false),
+    );
+
+    if (mounted) {
+      setState(() => _isOpen = false);
+      if (selected != null && selected != widget.value) {
+        widget.onChanged(selected);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final String activeLabel = widget.value.label(widget.language);
+
+    return Semantics(
+      button: true,
+      label: widget.semanticLabel,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: _anchorKey,
+          onTap: _openMenu,
+          borderRadius: BorderRadius.circular(10),
+          splashColor: widget.textColor.withValues(alpha: 0.14),
+          highlightColor: widget.textColor.withValues(alpha: 0.08),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+            child: Row(
+              children: [
+                AnimatedRotation(
+                  turns: _isOpen ? 0.5 : 0.0,
+                  duration: AppMotion.unitSwitch,
+                  curve: AppMotion.emphasized,
+                  child: Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    size: 20,
+                    color: widget.textColor,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: AnimatedSwitcher(
+                    duration: AppMotion.fast,
+                    switchInCurve: AppMotion.standard,
+                    switchOutCurve: AppMotion.standard,
+                    layoutBuilder:
+                        (Widget? currentChild, List<Widget> previousChildren) {
+                      return Stack(
+                        alignment: Alignment.centerLeft,
+                        children: [
+                          ...previousChildren,
+                          if (currentChild != null) currentChild,
+                        ],
+                      );
+                    },
                     child: Text(
-                      unit.label(language),
+                      activeLabel,
+                      key: ValueKey<String>(activeLabel),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: dropdownItemTextColor.withValues(
-                          alpha: isSelected ? 1.0 : 0.82,
-                        ),
-                        fontSize: 15,
-                        fontWeight:
-                            isSelected ? FontWeight.w600 : FontWeight.w400,
+                        color: widget.textColor,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: 0.1,
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Text(
-                    unit.symbol,
-                    style: TextStyle(
-                      color: dropdownItemTextColor.withValues(alpha: 0.65),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }).toList(growable: false),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

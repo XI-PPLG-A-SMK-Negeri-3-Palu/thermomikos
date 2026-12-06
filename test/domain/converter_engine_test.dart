@@ -162,7 +162,7 @@ void main() {
         precision: PrecisionMode.auto,
       );
       expect(invalidResult.status, ConversionStatus.invalid);
-      expect(invalidResult.formattedOutput, 'â€”');
+      expect(invalidResult.formattedOutput, '—');
 
       final emptyResult = ConverterEngine.evaluate(
         rawInput: '',
@@ -172,6 +172,15 @@ void main() {
       );
       expect(emptyResult.status, ConversionStatus.empty);
       expect(emptyResult.formattedOutput, '0');
+
+      final overflowResult = ConverterEngine.evaluate(
+        rawInput: '2000000000',
+        from: MeasurementUnit.celcius,
+        to: MeasurementUnit.fahrenheit,
+        precision: PrecisionMode.auto,
+      );
+      expect(overflowResult.status, ConversionStatus.overflow);
+      expect(overflowResult.formattedOutput, '—');
     });
   });
 }

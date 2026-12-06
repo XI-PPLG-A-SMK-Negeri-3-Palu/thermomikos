@@ -15,6 +15,7 @@ class InputPane extends StatefulWidget {
     required this.availableUnits,
     required this.language,
     required this.result,
+    required this.showStatusNotice,
     required this.dropdownSurfaceColor,
     required this.header,
     required this.onInputChanged,
@@ -27,6 +28,7 @@ class InputPane extends StatefulWidget {
   final List<MeasurementUnit> availableUnits;
   final AppLanguage language;
   final ConversionResult result;
+  final bool showStatusNotice;
   final Color dropdownSurfaceColor;
   final Widget header;
   final ValueChanged<String> onInputChanged;
@@ -64,6 +66,7 @@ class _InputPaneState extends State<InputPane> {
   }
 
   String? _statusMessage() {
+    if (!widget.showStatusNotice) return null;
     final bool isId = widget.language == AppLanguage.id;
     switch (widget.result.status) {
       case ConversionStatus.invalid:
@@ -71,7 +74,9 @@ class _InputPaneState extends State<InputPane> {
             ? 'Input harus berupa angka yang valid'
             : 'Please enter a valid number';
       case ConversionStatus.overflow:
-        return isId ? 'Angka terlalu besar' : 'Value exceeds numeric range';
+        return isId
+            ? 'Maksimal 1 miliar (1.000.000.000)'
+            : 'Maximum allowed value is 1 billion';
       case ConversionStatus.valid:
         if (widget.result.isBelowAbsoluteZero) {
           return isId
@@ -90,19 +95,27 @@ class _InputPaneState extends State<InputPane> {
     }
   }
 
+  double _fontSizeFor(String text) {
+    final int len = text.length;
+    if (len <= 7) return 42;
+    if (len <= 10) return 34;
+    return 28;
+  }
+
   @override
   Widget build(BuildContext context) {
     final String? statusNotice = _statusMessage();
     final bool isId = widget.language == AppLanguage.id;
     final bool hasInput = widget.rawInput.isNotEmpty;
+    final double fontSize = _fontSizeFor(widget.rawInput);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(26, 16, 26, 28),
+      padding: const EdgeInsets.fromLTRB(26, 16, 26, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           widget.header,
-          const Spacer(flex: 3),
+          const Spacer(flex: 2),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -116,7 +129,7 @@ class _InputPaneState extends State<InputPane> {
                     controller: _textController,
                     onChanged: widget.onInputChanged,
                     inputFormatters: [
-                      LengthLimitingTextInputFormatter(24),
+                      LengthLimitingTextInputFormatter(15),
                     ],
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
@@ -125,12 +138,12 @@ class _InputPaneState extends State<InputPane> {
                     textInputAction: TextInputAction.done,
                     cursorColor: Colors.white,
                     cursorWidth: 2,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Colors.white,
-                      fontSize: 42,
+                      fontSize: fontSize,
                       fontWeight: FontWeight.w300,
                       height: 1.15,
-                      fontFeatures: [FontFeature.tabularFigures()],
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                     decoration: InputDecoration(
                       isDense: true,
@@ -147,8 +160,6 @@ class _InputPaneState extends State<InputPane> {
                       ),
                       suffixIcon: AnimatedSwitcher(
                         duration: AppMotion.fast,
-                        switchInCurve: AppMotion.standard,
-                        switchOutCurve: AppMotion.standard,
                         child: hasInput
                             ? IconButton(
                                 key: const Key('clear_input_button'),
@@ -206,8 +217,6 @@ class _InputPaneState extends State<InputPane> {
             height: 20,
             child: AnimatedSwitcher(
               duration: AppMotion.fast,
-              switchInCurve: AppMotion.standard,
-              switchOutCurve: AppMotion.standard,
               child: statusNotice == null
                   ? const SizedBox.shrink()
                   : Align(
