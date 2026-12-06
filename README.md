@@ -1,6 +1,6 @@
 # Thermomikos — Konverter Suhu & Satuan Panjang
 
-**[Fitur Utama](#fitur-utama)** · **[Struktur Folder](#struktur-folder)** · **[Cara Menjalankan](#cara-menjalankan--membangun-apk)** · **[Pedoman Kontribusi](#pedoman-singkat-kontribusi)**
+**[Unduh APK (Releases)](https://github.com/XI-PPLG-A-SMK-Negeri-3-Palu/thermomikos/releases)** · **[Fitur Utama](#fitur-utama)** · **[Struktur Folder](#struktur-folder)** · **[Cara Menjalankan](#cara-menjalankan--membangun-apk)** · **[Pedoman Kontribusi](#pedoman-singkat-kontribusi)**
 
 ---
 
@@ -24,8 +24,8 @@ Seluruh proyek dibangun menggunakan arsitektur terpisah antara lapisan *domain* 
 - **Dual-Mode Konverter**
   - **Suhu:** Celcius (`°C`), Fahrenheit (`°F`), Kelvin (`K`), dan Réaumur (`°R`), dilengkapi peringatan otomatis untuk suhu di bawah nol mutlak (`0 K`).
   - **Panjang:** Kilometer (`km`), Meter (`m`), Sentimeter (`cm`), Milimeter (`mm`), Inci (`in`), Kaki (`ft`), dan Mil (`mi`), dilengkapi peringatan untuk nilai panjang negatif.
-- **Pembaruan *Real-Time* & Salin Cepat** — Hasil konversi diperbarui langsung saat mengetik, mengganti satuan melalui `DropdownButton`, atau menukar arah konversi (*auto-swap* & tombol tukar `↑↓`). Ketuk area hasil atau tombol salin untuk menyalin ke *clipboard*.
-- **Penanganan Input & Pembersihan Cepat** — Mendukung angka negatif, tanda minus Unicode, desimal titik/koma, batas panjang karakter aman, serta tombol hapus cepat (`×`).
+- **Konversi Dua Arah (*Bidirectional*) *Real-Time*** — Kedua kolom input (atas dan bawah) dapat langsung diketik dan otomatis saling menghitung secara *real-time*, dilengkapi *popover* dropdown beranimasi halus, *auto-swap*, serta tombol tukar cepat (`↑↓`).
+- **Penanganan Input Aman & *Auto-Shrink Font*** — Mendukung angka negatif, tanda minus Unicode, desimal titik (`.`) maupun koma (`,`), batas input 15 karakter dengan rentang aman `±1.000.000.000`, penyesuaian ukuran font otomatis (`42 → 34 → 28`), serta tombol hapus cepat (`×`).
 - **Panel Preferensi Ringkas** — *Bottom sheet* dengan `SegmentedButton` untuk beralih kategori, mengatur presisi desimal (`Auto`, `2 Desimal`, `4 Desimal`), mengganti bahasa tampilan (`Indonesia` / `English`), serta melihat rumus aktif.
 
 ---
@@ -61,7 +61,7 @@ thermomikos/
 │   │   └── converter_controller.dart # Pengelolaan state aktif per kategori & preferensi
 │   └── ui/
 │       ├── screens/                 # Tata letak responsif ponsel & web/desktop
-│       └── widgets/                 # Header, InputPane, OutputPane, SwapSeamButton, dll.
+│       └── widgets/                 # Header, InputPane, OutputPane, AnimatedDropdownMenu, dll.
 ├── test/
 │   ├── domain/                      # Unit test parser, engine, & formatter
 │   ├── state/                       # Unit test ConverterController
@@ -98,7 +98,7 @@ Pastikan **Flutter SDK** (dengan Dart `^3.6.0`) sudah terpasang di perangkat And
    ```bash
    flutter build apk --release
    ```
-   File APK hasil build tersimpan di `build/app/outputs/flutter-apk/app-release.apk`.
+   File APK hasil build tersimpan di `build/app/outputs/flutter-apk/app-release.apk`. *(Opsional: untuk penandatanganan rilis resmi, sediakan `android/key.properties` dan berkas `.jks` secara lokal; keduanya otomatis diabaikan oleh `.gitignore`.)*
 
 ---
 
@@ -114,6 +114,7 @@ Kontribusi dan saran pengembangan sangat terbuka mengikuti standar kolaborasi or
 
 ## Informasi & Tautan
 
+- **Rilis APK:** [github.com/XI-PPLG-A-SMK-Negeri-3-Palu/thermomikos/releases](https://github.com/XI-PPLG-A-SMK-Negeri-3-Palu/thermomikos/releases)
 - **Organisasi GitHub:** [github.com/XI-PPLG-A-SMK-Negeri-3-Palu](https://github.com/XI-PPLG-A-SMK-Negeri-3-Palu)
 - **Instagram Kelas:** [@xi_pplga](https://www.instagram.com/xi_pplga?jplx=ZDcwMmJ5bHJ3cmZt)
 - **Institusi:** [SMK Negeri 3 Palu](https://smkn3palu.sch.id/) — Program Keahlian Pengembangan Perangkat Lunak dan Gim (PPLG)
