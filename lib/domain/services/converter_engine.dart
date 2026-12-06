@@ -4,13 +4,11 @@ import '../models/measurement_unit.dart';
 import 'input_parser.dart';
 import 'number_formatter.dart';
 
-/// Pure conversion engine for temperature and length units.
 class ConverterEngine {
   ConverterEngine._();
 
   static const double absoluteZeroCelsius = -273.15;
 
-  /// Converts [value] from [from] unit to [to] unit within the same category.
   static double convert({
     required MeasurementUnit from,
     required MeasurementUnit to,
@@ -39,7 +37,6 @@ class ConverterEngine {
     }
   }
 
-  /// Evaluates raw string input end-to-end into a [ConversionResult].
   static ConversionResult evaluate({
     required String rawInput,
     required MeasurementUnit from,
@@ -53,7 +50,7 @@ class ConverterEngine {
         formattedOutput: parsed.status == ConversionStatus.empty ||
                 parsed.status == ConversionStatus.incomplete
             ? '0'
-            : '—',
+            : 'â€”',
         formulaHint: genericFormula(from: from, to: to),
       );
     }
@@ -64,7 +61,7 @@ class ConverterEngine {
       return ConversionResult(
         status: ConversionStatus.overflow,
         inputValue: inputValue,
-        formattedOutput: '—',
+        formattedOutput: 'â€”',
         formulaHint: genericFormula(from: from, to: to),
       );
     }
@@ -82,6 +79,9 @@ class ConverterEngine {
         from.category == ConversionCategory.temperature &&
             _toCelsius(from, inputValue) < absoluteZeroCelsius - 1e-9;
 
+    final bool negativeLength =
+        from.category == ConversionCategory.length && inputValue < 0;
+
     return ConversionResult(
       status: ConversionStatus.valid,
       inputValue: inputValue,
@@ -90,10 +90,10 @@ class ConverterEngine {
       formulaHint:
           '$formattedInput ${from.symbol} = $formattedOutput ${to.symbol}',
       isBelowAbsoluteZero: belowAbsoluteZero,
+      isNegativeLength: negativeLength,
     );
   }
 
-  /// Returns a concise educational mathematical formula between [from] and [to].
   static String genericFormula({
     required MeasurementUnit from,
     required MeasurementUnit to,
@@ -112,26 +112,26 @@ class ConverterEngine {
 
     return switch ((from, to)) {
       (MeasurementUnit.celcius, MeasurementUnit.fahrenheit) =>
-        '°F = (°C × 9/5) + 32',
-      (MeasurementUnit.celcius, MeasurementUnit.kelvin) => 'K = °C + 273.15',
-      (MeasurementUnit.celcius, MeasurementUnit.reaumur) => '°R = °C × 4/5',
+        'Â°F = (Â°C Ã— 9/5) + 32',
+      (MeasurementUnit.celcius, MeasurementUnit.kelvin) => 'K = Â°C + 273.15',
+      (MeasurementUnit.celcius, MeasurementUnit.reaumur) => 'Â°R = Â°C Ã— 4/5',
       (MeasurementUnit.fahrenheit, MeasurementUnit.celcius) =>
-        '°C = (°F − 32) × 5/9',
+        'Â°C = (Â°F âˆ’ 32) Ã— 5/9',
       (MeasurementUnit.fahrenheit, MeasurementUnit.kelvin) =>
-        'K = (°F − 32) × 5/9 + 273.15',
+        'K = (Â°F âˆ’ 32) Ã— 5/9 + 273.15',
       (MeasurementUnit.fahrenheit, MeasurementUnit.reaumur) =>
-        '°R = (°F − 32) × 4/9',
-      (MeasurementUnit.kelvin, MeasurementUnit.celcius) => '°C = K − 273.15',
+        'Â°R = (Â°F âˆ’ 32) Ã— 4/9',
+      (MeasurementUnit.kelvin, MeasurementUnit.celcius) => 'Â°C = K âˆ’ 273.15',
       (MeasurementUnit.kelvin, MeasurementUnit.fahrenheit) =>
-        '°F = (K − 273.15) × 9/5 + 32',
+        'Â°F = (K âˆ’ 273.15) Ã— 9/5 + 32',
       (MeasurementUnit.kelvin, MeasurementUnit.reaumur) =>
-        '°R = (K − 273.15) × 4/5',
-      (MeasurementUnit.reaumur, MeasurementUnit.celcius) => '°C = °R × 5/4',
+        'Â°R = (K âˆ’ 273.15) Ã— 4/5',
+      (MeasurementUnit.reaumur, MeasurementUnit.celcius) => 'Â°C = Â°R Ã— 5/4',
       (MeasurementUnit.reaumur, MeasurementUnit.fahrenheit) =>
-        '°F = (°R × 9/4) + 32',
+        'Â°F = (Â°R Ã— 9/4) + 32',
       (MeasurementUnit.reaumur, MeasurementUnit.kelvin) =>
-        'K = (°R × 5/4) + 273.15',
-      _ => '${to.symbol} ← ${from.symbol}',
+        'K = (Â°R Ã— 5/4) + 273.15',
+      _ => '${to.symbol} â† ${from.symbol}',
     };
   }
 

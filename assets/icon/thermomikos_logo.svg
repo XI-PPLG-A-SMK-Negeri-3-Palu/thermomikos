@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="tempGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF867D"/>
+      <stop offset="100%" stop-color="#F24E4E"/>
+    </linearGradient>
+    <linearGradient id="lenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7BC4FF"/>
+      <stop offset="100%" stop-color="#2090F4"/>
+    </linearGradient>
+    <clipPath id="roundedSquircle">
+      <rect x="0" y="0" width="512" height="512" rx="112" ry="112"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#roundedSquircle)">
+    <rect x="0" y="0" width="512" height="256" fill="url(#tempGrad)"/>
+    <rect x="0" y="256" width="512" height="256" fill="url(#lenGrad)"/>
+
+    <rect x="0" y="253" width="512" height="6" fill="#FFFFFF" fill-opacity="0.24"/>
+
+    <rect x="116" y="116" width="280" height="280" rx="64" ry="64" fill="#FFFFFF" fill-opacity="0.16"/>
+
+    <path d="M210 144 C190.1 144 174 160.1 174 180 L174 282.6 C158.9 294.2 149 312.5 149 333 C149 367.2 176.8 395 211 395 C245.2 395 273 367.2 273 333 C273 312.5 263.1 294.2 248 282.6 L248 180 C248 160.1 231.9 144 212 144 Z" fill="#FFFFFF"/>
+
+    <rect x="200" y="218" width="22" height="96" rx="11" fill="#F24E4E"/>
+    <circle cx="211" cy="333" r="32" fill="#F24E4E"/>
+    <circle cx="201" cy="323" r="9" fill="#FFFFFF" fill-opacity="0.45"/>
+
+    <rect x="292" y="176" width="66" height="22" rx="11" fill="#FFFFFF"/>
+    <rect x="292" y="224" width="44" height="22" rx="11" fill="#FFFFFF" fill-opacity="0.9"/>
+    <rect x="292" y="272" width="66" height="22" rx="11" fill="#FFFFFF"/>
+    <rect x="292" y="320" width="44" height="22" rx="11" fill="#FFFFFF" fill-opacity="0.9"/>
+  </g>
+</svg>

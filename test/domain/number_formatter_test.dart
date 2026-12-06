@@ -37,8 +37,8 @@ void main() {
     });
 
     test('handles non-finite values safely', () {
-      expect(NumberFormatter.format(double.nan), '—');
-      expect(NumberFormatter.format(double.infinity), '—');
+      expect(NumberFormatter.format(double.nan), 'â€”');
+      expect(NumberFormatter.format(double.infinity), 'â€”');
     });
   });
 }

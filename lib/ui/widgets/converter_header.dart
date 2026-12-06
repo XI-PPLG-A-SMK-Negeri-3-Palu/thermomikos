@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../app/theme/app_theme.dart';
 import '../../domain/models/app_language.dart';
 import '../../domain/models/conversion_category.dart';
 
-/// Top bar featuring the active date, centered category selector, and menu icon.
 class ConverterHeader extends StatelessWidget {
   const ConverterHeader({
     super.key,
@@ -12,7 +12,6 @@ class ConverterHeader extends StatelessWidget {
     required this.dropdownBackgroundColor,
     required this.onCategoryChanged,
     required this.onOpenPreferences,
-    this.displayDate,
   });
 
   final ConversionCategory category;
@@ -20,14 +19,12 @@ class ConverterHeader extends StatelessWidget {
   final Color dropdownBackgroundColor;
   final ValueChanged<ConversionCategory> onCategoryChanged;
   final VoidCallback onOpenPreferences;
-  final DateTime? displayDate;
 
   @override
   Widget build(BuildContext context) {
-    final String dateText = _formatDate(
-      displayDate ?? DateTime.now(),
-      language,
-    );
+    final IconData categoryIcon = category == ConversionCategory.temperature
+        ? Icons.thermostat_rounded
+        : Icons.straighten_rounded;
 
     return SizedBox(
       height: 44,
@@ -36,14 +33,33 @@ class ConverterHeader extends StatelessWidget {
         children: [
           Align(
             alignment: Alignment.centerLeft,
-            child: Text(
-              dateText,
-              style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.9),
-                fontSize: 11.5,
-                fontWeight: FontWeight.w500,
-                letterSpacing: 0.2,
-                fontFeatures: const [FontFeature.tabularFigures()],
+            child: Tooltip(
+              message: 'Thermomikos',
+              child: Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.18),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: AnimatedSwitcher(
+                  duration: AppMotion.unitSwitch,
+                  switchInCurve: AppMotion.standard,
+                  switchOutCurve: AppMotion.standard,
+                  transitionBuilder:
+                      (Widget child, Animation<double> animation) {
+                    return ScaleTransition(
+                      scale: animation,
+                      child: FadeTransition(opacity: animation, child: child),
+                    );
+                  },
+                  child: Icon(
+                    categoryIcon,
+                    key: ValueKey<ConversionCategory>(category),
+                    color: Colors.white,
+                    size: 19,
+                  ),
+                ),
               ),
             ),
           ),
@@ -75,7 +91,7 @@ class ConverterHeader extends StatelessWidget {
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 20,
-                            fontWeight: FontWeight.w400,
+                            fontWeight: FontWeight.w500,
                             letterSpacing: 0.2,
                           ),
                         ),
@@ -136,42 +152,6 @@ class ConverterHeader extends StatelessWidget {
       ),
     );
   }
-
-  static String _formatDate(DateTime date, AppLanguage language) {
-    const List<String> monthsId = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'Mei',
-      'Jun',
-      'Jul',
-      'Agu',
-      'Sep',
-      'Okt',
-      'Nov',
-      'Des',
-    ];
-    const List<String> monthsEn = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    final String day = date.day.toString().padLeft(2, '0');
-    if (language == AppLanguage.id) {
-      return '$day ${monthsId[date.month - 1]} ${date.year}';
-    }
-    return '${monthsEn[date.month - 1]} $day, ${date.year}';
-  }
 }
 
 class _AsymmetricMenuPainter extends CustomPainter {
@@ -189,8 +169,16 @@ class _AsymmetricMenuPainter extends CustomPainter {
     final double botY = size.height - 2;
 
     canvas.drawLine(const Offset(0, topY), Offset(size.width, topY), paint);
-    canvas.drawLine(Offset(size.width * 0.28, midY), Offset(size.width, midY), paint);
-    canvas.drawLine(Offset(size.width * 0.56, botY), Offset(size.width, botY), paint);
+    canvas.drawLine(
+      Offset(size.width * 0.28, midY),
+      Offset(size.width, midY),
+      paint,
+    );
+    canvas.drawLine(
+      Offset(size.width * 0.56, botY),
+      Offset(size.width, botY),
+      paint,
+    );
   }
 
   @override

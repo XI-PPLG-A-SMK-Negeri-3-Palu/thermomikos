@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../domain/models/app_language.dart';
 import '../../domain/models/measurement_unit.dart';
 
-/// Minimalist unit selector matching the reference's left-chevron dropdown style.
 class UnitDropdown extends StatelessWidget {
   const UnitDropdown({
     super.key,

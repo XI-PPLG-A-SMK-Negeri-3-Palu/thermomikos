@@ -37,7 +37,7 @@ void main() {
       await tester.enterText(inputFinder, 'bukan_angka');
       await tester.pumpAndSettle();
       expect(find.text('Input harus berupa angka yang valid'), findsOneWidget);
-      expect(find.text('—'), findsOneWidget);
+      expect(find.text('â€”'), findsOneWidget);
     });
 
     testWidgets('swaps source and target units via seam swap button',
@@ -45,13 +45,11 @@ void main() {
       final controller = ConverterController();
       await tester.pumpWidget(ThermomikosApp(controller: controller));
 
-      // Initial: 10 °C -> 50 °F
       expect(find.text('50'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('swap_units_button')));
       await tester.pumpAndSettle();
 
-      // Swapped: 10 °F -> -12.2222 °C
       expect(find.text('-12.2222'), findsOneWidget);
     });
 
@@ -77,7 +75,6 @@ void main() {
       );
       await tester.pumpWidget(ThermomikosApp(controller: controller));
 
-      // Change target unit from Sentimeter to Inci
       await tester.tap(find.byKey(const Key('target_unit_dropdown')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Inci').last);
@@ -85,7 +82,6 @@ void main() {
 
       expect(find.text('39.3701'), findsOneWidget);
 
-      // Open preferences bottom sheet and set 2 Decimals + English
       await tester.tap(find.byKey(const Key('preferences_button')));
       await tester.pumpAndSettle();
 
@@ -94,18 +90,36 @@ void main() {
       await tester.tap(find.text('English'));
       await tester.pumpAndSettle();
 
-      // Dismiss sheet
       await tester.tapAt(const Offset(20, 20));
       await tester.pumpAndSettle();
 
       expect(find.text('Length'), findsOneWidget);
       expect(find.text('39.37'), findsOneWidget);
-      expect(find.text('INCH'), findsOneWidget);
+      expect(find.text('Inch'), findsOneWidget);
+    });
+
+    testWidgets('clears input via clear button and shows negative length notice',
+        (WidgetTester tester) async {
+      final controller = ConverterController(
+        initialCategory: ConversionCategory.length,
+      );
+      await tester.pumpWidget(ThermomikosApp(controller: controller));
+
+      await tester.enterText(
+        find.byKey(const Key('numeric_input_field')),
+        '-12',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Panjang umumnya bernilai positif'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('clear_input_button')));
+      await tester.pumpAndSettle();
+      expect(controller.rawInput, isEmpty);
+      expect(find.text('Masukkan angka untuk mengonversi'), findsOneWidget);
     });
 
     testWidgets('renders cleanly across narrow mobile and wide desktop sizes',
         (WidgetTester tester) async {
-      // Narrow mobile phone viewport
       tester.view.physicalSize = const Size(320, 568);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
@@ -114,7 +128,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
-      // Wide desktop web viewport
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
       await tester.pumpWidget(const ThermomikosApp());

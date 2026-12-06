@@ -1,4 +1,3 @@
-/// Outcome classification for user input parsing and conversion.
 enum ConversionStatus {
   valid,
   empty,
@@ -7,14 +6,12 @@ enum ConversionStatus {
   overflow,
 }
 
-/// Decimal precision strategy for rendered conversion outputs.
 enum PrecisionMode {
   auto,
   twoDecimals,
   fourDecimals,
 }
 
-/// Immutable result snapshot produced by the conversion controller.
 class ConversionResult {
   const ConversionResult({
     required this.status,
@@ -23,6 +20,7 @@ class ConversionResult {
     this.inputValue,
     this.outputValue,
     this.isBelowAbsoluteZero = false,
+    this.isNegativeLength = false,
   });
 
   final ConversionStatus status;
@@ -31,6 +29,7 @@ class ConversionResult {
   final String formattedOutput;
   final String formulaHint;
   final bool isBelowAbsoluteZero;
+  final bool isNegativeLength;
 
   bool get isValid => status == ConversionStatus.valid;
   bool get hasError =>

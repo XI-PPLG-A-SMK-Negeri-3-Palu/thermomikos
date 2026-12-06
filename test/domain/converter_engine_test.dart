@@ -120,6 +120,18 @@ void main() {
       expect(result.formattedOutput, '39.37');
     });
 
+    test('flags negative length without crashing', () {
+      final result = ConverterEngine.evaluate(
+        rawInput: '-25',
+        from: MeasurementUnit.meter,
+        to: MeasurementUnit.centimeter,
+        precision: PrecisionMode.auto,
+      );
+      expect(result.status, ConversionStatus.valid);
+      expect(result.isNegativeLength, isTrue);
+      expect(result.formattedOutput, '-2500');
+    });
+
     test('throws ArgumentError on cross-category conversion', () {
       expect(
         () => ConverterEngine.convert(
@@ -150,7 +162,7 @@ void main() {
         precision: PrecisionMode.auto,
       );
       expect(invalidResult.status, ConversionStatus.invalid);
-      expect(invalidResult.formattedOutput, '—');
+      expect(invalidResult.formattedOutput, 'â€”');
 
       final emptyResult = ConverterEngine.evaluate(
         rawInput: '',

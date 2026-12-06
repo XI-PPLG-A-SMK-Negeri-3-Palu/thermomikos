@@ -1,18 +1,16 @@
 import '../models/conversion_result.dart';
 
-/// Formats floating-point conversion results while eliminating IEEE-754 noise.
 class NumberFormatter {
   NumberFormatter._();
 
   static const double _zeroEpsilon = 1e-12;
 
-  /// Formats [value] cleanly according to [mode].
   static String format(
     double value, {
     PrecisionMode mode = PrecisionMode.auto,
   }) {
     if (!value.isFinite) {
-      return '—';
+      return 'â€”';
     }
     if (value == 0 || value.abs() < _zeroEpsilon) {
       return '0';
@@ -20,7 +18,7 @@ class NumberFormatter {
 
     final double cleaned = double.parse(value.toStringAsPrecision(12));
     if (!cleaned.isFinite) {
-      return '—';
+      return 'â€”';
     }
     if (cleaned == 0) {
       return '0';
@@ -28,7 +26,11 @@ class NumberFormatter {
 
     final double abs = cleaned.abs();
     if (abs >= 1e12 || abs < 1e-7) {
-      return _formatScientific(cleaned);
+      final int sciDecimals = switch (mode) {
+        PrecisionMode.twoDecimals => 2,
+        PrecisionMode.fourDecimals || PrecisionMode.auto => 4,
+      };
+      return _formatScientific(cleaned, sciDecimals);
     }
 
     final int maxDecimals = switch (mode) {
@@ -41,7 +43,6 @@ class NumberFormatter {
   }
 
   static int _autoDecimalsFor(double abs) {
-    if (abs >= 1) return 4;
     if (abs >= 0.01) return 4;
     if (abs >= 0.0001) return 6;
     return 7;
@@ -53,8 +54,8 @@ class NumberFormatter {
     return trimmed == '-0' ? '0' : trimmed;
   }
 
-  static String _formatScientific(double value) {
-    final String raw = value.toStringAsExponential(4);
+  static String _formatScientific(double value, int fractionDigits) {
+    final String raw = value.toStringAsExponential(fractionDigits);
     final int eIndex = raw.indexOf('e');
     if (eIndex == -1) return raw;
     final String mantissa = _trimTrailingDecimalZeros(raw.substring(0, eIndex));

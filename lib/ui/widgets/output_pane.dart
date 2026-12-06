@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -7,8 +9,7 @@ import '../../domain/models/conversion_result.dart';
 import '../../domain/models/measurement_unit.dart';
 import 'unit_dropdown.dart';
 
-/// Lower white pane displaying the converted output, target unit, and formula hint.
-class OutputPane extends StatelessWidget {
+class OutputPane extends StatefulWidget {
   const OutputPane({
     super.key,
     required this.result,
@@ -28,17 +29,44 @@ class OutputPane extends StatelessWidget {
   final Color accentLabelColor;
   final ValueChanged<MeasurementUnit> onTargetUnitChanged;
 
+  @override
+  State<OutputPane> createState() => _OutputPaneState();
+}
+
+class _OutputPaneState extends State<OutputPane> {
+  bool _recentlyCopied = false;
+  Timer? _copiedResetTimer;
+
+  @override
+  void dispose() {
+    _copiedResetTimer?.cancel();
+    super.dispose();
+  }
+
   Future<void> _copyResult(BuildContext context) async {
-    if (!result.isValid) return;
-    await Clipboard.setData(ClipboardData(text: result.formattedOutput));
+    if (!widget.result.isValid) return;
+    await Clipboard.setData(ClipboardData(text: widget.result.formattedOutput));
     if (!context.mounted) return;
-    final String copiedText = language == AppLanguage.id
-        ? 'Hasil disalin: ${result.formattedOutput} ${targetUnit.symbol}'
-        : 'Copied: ${result.formattedOutput} ${targetUnit.symbol}';
+
+    _copiedResetTimer?.cancel();
+    setState(() => _recentlyCopied = true);
+    _copiedResetTimer = Timer(const Duration(milliseconds: 1400), () {
+      if (mounted) {
+        setState(() => _recentlyCopied = false);
+      }
+    });
+
+    final String copiedText = widget.language == AppLanguage.id
+        ? 'Hasil disalin: ${widget.result.formattedOutput} ${widget.targetUnit.symbol}'
+        : 'Copied: ${widget.result.formattedOutput} ${widget.targetUnit.symbol}';
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
           content: Text(copiedText),
           duration: const Duration(milliseconds: 1600),
         ),
@@ -47,16 +75,20 @@ class OutputPane extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isId = language == AppLanguage.id;
-    final bool isMuted = !result.isValid;
-    final Color outputColor =
-        isMuted ? AppTheme.mutedSlate.withValues(alpha: 0.45) : accentColor;
-    final Color underlineColor =
-        isMuted ? AppTheme.hairline : accentColor.withValues(alpha: 0.65);
+    final bool isId = widget.language == AppLanguage.id;
+    final bool isMuted = !widget.result.isValid;
+    final Color outputColor = isMuted
+        ? AppTheme.mutedSlate.withValues(alpha: 0.45)
+        : widget.accentColor;
+    final Color underlineColor = isMuted
+        ? AppTheme.hairline
+        : widget.accentColor.withValues(alpha: 0.65);
 
-    final String footerText = result.status == ConversionStatus.empty
-        ? (isId ? 'Masukkan angka untuk mengonversi' : 'Enter a number to convert')
-        : result.formulaHint;
+    final String footerText = widget.result.status == ConversionStatus.empty
+        ? (isId
+            ? 'Masukkan angka untuk mengonversi'
+            : 'Enter a number to convert')
+        : widget.result.formulaHint;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(26, 28, 26, 20),
@@ -72,15 +104,19 @@ class OutputPane extends StatelessWidget {
                 child: Semantics(
                   liveRegion: true,
                   label: isId
-                      ? 'Hasil konversi: ${result.formattedOutput} ${targetUnit.label(language)}'
-                      : 'Converted value: ${result.formattedOutput} ${targetUnit.label(language)}',
+                      ? 'Hasil konversi: ${widget.result.formattedOutput} ${widget.targetUnit.label(widget.language)}'
+                      : 'Converted value: ${widget.result.formattedOutput} ${widget.targetUnit.label(widget.language)}',
                   child: Tooltip(
-                    message: result.isValid
-                        ? (isId ? 'Ketuk untuk menyalin hasil' : 'Tap to copy result')
+                    message: widget.result.isValid
+                        ? (isId
+                            ? 'Ketuk untuk menyalin hasil'
+                            : 'Tap to copy result')
                         : '',
                     child: InkWell(
                       key: const Key('copy_output_area'),
-                      onTap: result.isValid ? () => _copyResult(context) : null,
+                      onTap: widget.result.isValid
+                          ? () => _copyResult(context)
+                          : null,
                       borderRadius: BorderRadius.circular(6),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -93,19 +129,41 @@ class OutputPane extends StatelessWidget {
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
                                 alignment: Alignment.centerLeft,
-                                child: Text(
-                                  key: const Key('conversion_output_text'),
-                                  result.formattedOutput,
-                                  maxLines: 1,
-                                  style: TextStyle(
-                                    color: outputColor,
-                                    fontSize: 42,
-                                    fontWeight: FontWeight.w600,
-                                    fontStyle: FontStyle.italic,
-                                    height: 1.15,
-                                    fontFeatures: const [
-                                      FontFeature.tabularFigures(),
-                                    ],
+                                child: AnimatedSwitcher(
+                                  duration: AppMotion.unitSwitch,
+                                  switchInCurve: AppMotion.standard,
+                                  switchOutCurve: AppMotion.standard,
+                                  transitionBuilder: (
+                                    Widget child,
+                                    Animation<double> animation,
+                                  ) {
+                                    return FadeTransition(
+                                      opacity: animation,
+                                      child: SlideTransition(
+                                        position: Tween<Offset>(
+                                          begin: const Offset(0, 0.14),
+                                          end: Offset.zero,
+                                        ).animate(animation),
+                                        child: child,
+                                      ),
+                                    );
+                                  },
+                                  child: Text(
+                                    widget.result.formattedOutput,
+                                    key: ValueKey<String>(
+                                      '${widget.result.formattedOutput}_${outputColor.toARGB32()}',
+                                    ),
+                                    maxLines: 1,
+                                    style: TextStyle(
+                                      color: outputColor,
+                                      fontSize: 42,
+                                      fontWeight: FontWeight.w600,
+                                      fontStyle: FontStyle.italic,
+                                      height: 1.15,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
@@ -113,7 +171,8 @@ class OutputPane extends StatelessWidget {
                           ),
                           const SizedBox(height: 8),
                           AnimatedContainer(
-                            duration: const Duration(milliseconds: 220),
+                            duration: AppMotion.unitSwitch,
+                            curve: AppMotion.standard,
                             height: 1.5,
                             color: underlineColor,
                           ),
@@ -130,15 +189,15 @@ class OutputPane extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 4),
                   child: UnitDropdown(
                     key: const Key('target_unit_dropdown'),
-                    value: targetUnit,
-                    items: availableUnits,
-                    language: language,
-                    textColor: accentLabelColor,
+                    value: widget.targetUnit,
+                    items: widget.availableUnits,
+                    language: widget.language,
+                    textColor: widget.accentLabelColor,
                     dropdownBackgroundColor: Colors.white,
                     dropdownItemTextColor: AppTheme.subtleInk,
                     semanticLabel:
                         isId ? 'Satuan tujuan' : 'Target measurement unit',
-                    onChanged: onTargetUnitChanged,
+                    onChanged: widget.onTargetUnitChanged,
                   ),
                 ),
               ),
@@ -161,14 +220,23 @@ class OutputPane extends StatelessWidget {
                   ),
                 ),
               ),
-              if (result.isValid)
+              if (widget.result.isValid)
                 IconButton(
                   key: const Key('copy_output_button'),
                   onPressed: () => _copyResult(context),
-                  icon: Icon(
-                    Icons.content_copy_rounded,
-                    size: 16,
-                    color: AppTheme.mutedSlate.withValues(alpha: 0.85),
+                  icon: AnimatedSwitcher(
+                    duration: AppMotion.fast,
+                    switchInCurve: AppMotion.standard,
+                    child: Icon(
+                      _recentlyCopied
+                          ? Icons.check_rounded
+                          : Icons.content_copy_rounded,
+                      key: ValueKey<bool>(_recentlyCopied),
+                      size: 16,
+                      color: _recentlyCopied
+                          ? widget.accentColor
+                          : AppTheme.mutedSlate.withValues(alpha: 0.85),
+                    ),
                   ),
                   tooltip: isId ? 'Salin hasil' : 'Copy result',
                   visualDensity: VisualDensity.compact,

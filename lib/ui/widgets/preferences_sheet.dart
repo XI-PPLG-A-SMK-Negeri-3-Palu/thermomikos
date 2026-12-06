@@ -7,7 +7,6 @@ import '../../domain/models/conversion_result.dart';
 import '../../domain/services/converter_engine.dart';
 import '../../state/converter_controller.dart';
 
-/// Minimal bottom sheet providing SegmentedButton controls and active formula info.
 class PreferencesSheet extends StatelessWidget {
   const PreferencesSheet({
     super.key,
@@ -47,7 +46,7 @@ class PreferencesSheet extends StatelessWidget {
 
         return SafeArea(
           top: false,
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(24, 14, 24, 24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -146,7 +145,9 @@ class PreferencesSheet extends StatelessWidget {
                   },
                 ),
                 const SizedBox(height: 18),
-                Container(
+                AnimatedContainer(
+                  duration: AppMotion.theme,
+                  curve: AppMotion.standard,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
                     vertical: 12,
@@ -154,7 +155,9 @@ class PreferencesSheet extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: const Color(0xFFF8FAFC),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppTheme.hairline),
+                    border: Border.all(
+                      color: palette.accent.withValues(alpha: 0.25),
+                    ),
                   ),
                   child: Row(
                     children: [

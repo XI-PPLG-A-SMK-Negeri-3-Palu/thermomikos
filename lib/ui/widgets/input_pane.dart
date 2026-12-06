@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../../app/theme/app_theme.dart';
 import '../../domain/models/app_language.dart';
 import '../../domain/models/conversion_result.dart';
 import '../../domain/models/measurement_unit.dart';
 import 'unit_dropdown.dart';
 
-/// Upper gradient pane containing the numeric input field and source unit selector.
 class InputPane extends StatefulWidget {
   const InputPane({
     super.key,
@@ -17,6 +18,7 @@ class InputPane extends StatefulWidget {
     required this.dropdownSurfaceColor,
     required this.header,
     required this.onInputChanged,
+    required this.onClearInput,
     required this.onSourceUnitChanged,
   });
 
@@ -28,6 +30,7 @@ class InputPane extends StatefulWidget {
   final Color dropdownSurfaceColor;
   final Widget header;
   final ValueChanged<String> onInputChanged;
+  final VoidCallback onClearInput;
   final ValueChanged<MeasurementUnit> onSourceUnitChanged;
 
   @override
@@ -75,6 +78,11 @@ class _InputPaneState extends State<InputPane> {
               ? 'Di bawah nol mutlak (0 K)'
               : 'Below absolute zero (0 K)';
         }
+        if (widget.result.isNegativeLength) {
+          return isId
+              ? 'Panjang umumnya bernilai positif'
+              : 'Length is normally positive';
+        }
         return null;
       case ConversionStatus.empty:
       case ConversionStatus.incomplete:
@@ -86,6 +94,7 @@ class _InputPaneState extends State<InputPane> {
   Widget build(BuildContext context) {
     final String? statusNotice = _statusMessage();
     final bool isId = widget.language == AppLanguage.id;
+    final bool hasInput = widget.rawInput.isNotEmpty;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(26, 16, 26, 28),
@@ -106,6 +115,9 @@ class _InputPaneState extends State<InputPane> {
                     key: const Key('numeric_input_field'),
                     controller: _textController,
                     onChanged: widget.onInputChanged,
+                    inputFormatters: [
+                      LengthLimitingTextInputFormatter(24),
+                    ],
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                       signed: true,
@@ -128,6 +140,29 @@ class _InputPaneState extends State<InputPane> {
                         color: Colors.white.withValues(alpha: 0.42),
                         fontSize: 42,
                         fontWeight: FontWeight.w300,
+                      ),
+                      suffixIconConstraints: const BoxConstraints(
+                        minWidth: 28,
+                        minHeight: 28,
+                      ),
+                      suffixIcon: AnimatedSwitcher(
+                        duration: AppMotion.fast,
+                        switchInCurve: AppMotion.standard,
+                        switchOutCurve: AppMotion.standard,
+                        child: hasInput
+                            ? IconButton(
+                                key: const Key('clear_input_button'),
+                                onPressed: widget.onClearInput,
+                                tooltip: isId ? 'Hapus input' : 'Clear input',
+                                padding: EdgeInsets.zero,
+                                visualDensity: VisualDensity.compact,
+                                icon: Icon(
+                                  Icons.close_rounded,
+                                  size: 20,
+                                  color: Colors.white.withValues(alpha: 0.8),
+                                ),
+                              )
+                            : const SizedBox.shrink(),
                       ),
                       enabledBorder: UnderlineInputBorder(
                         borderSide: BorderSide(
@@ -170,7 +205,9 @@ class _InputPaneState extends State<InputPane> {
           SizedBox(
             height: 20,
             child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 180),
+              duration: AppMotion.fast,
+              switchInCurve: AppMotion.standard,
+              switchOutCurve: AppMotion.standard,
               child: statusNotice == null
                   ? const SizedBox.shrink()
                   : Align(

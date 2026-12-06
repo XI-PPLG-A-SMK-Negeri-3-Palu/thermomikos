@@ -1,18 +1,16 @@
 import 'app_language.dart';
 import 'conversion_category.dart';
 
-/// Supported temperature and length measurement units.
 enum MeasurementUnit {
-  // Temperature units
   celcius(
     category: ConversionCategory.temperature,
-    symbol: '°C',
+    symbol: 'Â°C',
     labelId: 'Celcius',
     labelEn: 'Celsius',
   ),
   fahrenheit(
     category: ConversionCategory.temperature,
-    symbol: '°F',
+    symbol: 'Â°F',
     labelId: 'Fahrenheit',
     labelEn: 'Fahrenheit',
   ),
@@ -24,12 +22,11 @@ enum MeasurementUnit {
   ),
   reaumur(
     category: ConversionCategory.temperature,
-    symbol: '°R',
-    labelId: 'Réaumur',
-    labelEn: 'Réaumur',
+    symbol: 'Â°R',
+    labelId: 'RÃ©aumur',
+    labelEn: 'RÃ©aumur',
   ),
 
-  // Length units (canonical factor relative to 1 Meter)
   kilometer(
     category: ConversionCategory.length,
     symbol: 'km',
@@ -62,7 +59,7 @@ enum MeasurementUnit {
     category: ConversionCategory.length,
     symbol: 'in',
     labelId: 'Inci',
-    labelEn: 'INCH',
+    labelEn: 'Inch',
     meterFactor: 0.0254,
   ),
   foot(
@@ -93,7 +90,6 @@ enum MeasurementUnit {
   final String labelId;
   final String labelEn;
 
-  /// Exact factor to convert 1 unit into Meters (`null` for temperature).
   final double? meterFactor;
 
   static const List<MeasurementUnit> _temperatureUnits = [
@@ -113,11 +109,9 @@ enum MeasurementUnit {
     mile,
   ];
 
-  /// Localized unit display name.
   String label(AppLanguage language) =>
       language == AppLanguage.id ? labelId : labelEn;
 
-  /// Returns an immutable cached list of units belonging to [category].
   static List<MeasurementUnit> forCategory(ConversionCategory category) {
     switch (category) {
       case ConversionCategory.temperature:

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../domain/models/conversion_category.dart';
 
-/// Shared lightweight motion timings and curves across Thermomikos.
 class AppMotion {
   AppMotion._();
 
@@ -15,7 +14,6 @@ class AppMotion {
   static const Curve emphasized = Curves.easeInOutCubicEmphasized;
 }
 
-/// Visual palette tokens tailored to each conversion domain.
 class ConverterPalette {
   const ConverterPalette({
     required this.gradientStart,
@@ -65,7 +63,6 @@ class ConverterPalette {
   }
 }
 
-/// Shared Material 3 theme definition with cached category themes.
 class AppTheme {
   AppTheme._();
 

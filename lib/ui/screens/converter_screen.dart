@@ -11,18 +11,13 @@ import '../widgets/output_pane.dart';
 import '../widgets/preferences_sheet.dart';
 import '../widgets/swap_seam_button.dart';
 
-/// Main dual-tone split-canvas converter screen.
 class ConverterScreen extends StatelessWidget {
   const ConverterScreen({
     super.key,
     required this.controller,
-    this.displayDate,
   });
 
   final ConverterController controller;
-
-  /// Optional date override for deterministic tests.
-  final DateTime? displayDate;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +35,6 @@ class ConverterScreen extends StatelessWidget {
                 return _ResponsiveSplitSurface(
                   controller: controller,
                   palette: palette,
-                  displayDate: displayDate,
                   isFramedCard: false,
                   availableHeight: constraints.maxHeight,
                 );
@@ -52,8 +46,8 @@ class ConverterScreen extends StatelessWidget {
               );
 
               return AnimatedContainer(
-                duration: const Duration(milliseconds: 320),
-                curve: Curves.easeOutCubic,
+                duration: AppMotion.theme,
+                curve: AppMotion.standard,
                 width: double.infinity,
                 height: double.infinity,
                 decoration: BoxDecoration(
@@ -76,7 +70,9 @@ class ConverterScreen extends StatelessWidget {
                       minHeight: math.max(0.0, constraints.maxHeight - 48.0),
                     ),
                     child: Center(
-                      child: Container(
+                      child: AnimatedContainer(
+                        duration: AppMotion.theme,
+                        curve: AppMotion.standard,
                         width: 410,
                         height: cardHeight,
                         decoration: BoxDecoration(
@@ -98,7 +94,6 @@ class ConverterScreen extends StatelessWidget {
                         child: _ResponsiveSplitSurface(
                           controller: controller,
                           palette: palette,
-                          displayDate: displayDate,
                           isFramedCard: true,
                           availableHeight: cardHeight,
                         ),
@@ -121,14 +116,12 @@ class _ResponsiveSplitSurface extends StatelessWidget {
     required this.palette,
     required this.isFramedCard,
     required this.availableHeight,
-    this.displayDate,
   });
 
   final ConverterController controller;
   final ConverterPalette palette;
   final bool isFramedCard;
   final double availableHeight;
-  final DateTime? displayDate;
 
   @override
   Widget build(BuildContext context) {
@@ -137,7 +130,6 @@ class _ResponsiveSplitSurface extends StatelessWidget {
     final double bottomSafeInset =
         isFramedCard ? 0 : MediaQuery.paddingOf(context).bottom;
 
-    // Ensure notched phones and soft keyboards never cause a vertical overflow.
     final double minInteractiveHeight = 460.0 + topSafeInset + bottomSafeInset;
     if (availableHeight < minInteractiveHeight) {
       return SingleChildScrollView(
@@ -180,8 +172,8 @@ class _ResponsiveSplitSurface extends StatelessWidget {
           Column(
             children: [
               AnimatedContainer(
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.easeOutCubic,
+                duration: AppMotion.theme,
+                curve: AppMotion.standard,
                 height: topHeight,
                 width: double.infinity,
                 decoration: BoxDecoration(
@@ -207,7 +199,6 @@ class _ResponsiveSplitSurface extends StatelessWidget {
                       category: controller.category,
                       language: controller.language,
                       dropdownBackgroundColor: palette.dropdownSurface,
-                      displayDate: displayDate,
                       onCategoryChanged: controller.setCategory,
                       onOpenPreferences: () => PreferencesSheet.show(
                         context,
@@ -215,6 +206,7 @@ class _ResponsiveSplitSurface extends StatelessWidget {
                       ),
                     ),
                     onInputChanged: controller.setRawInput,
+                    onClearInput: controller.clearInput,
                     onSourceUnitChanged: controller.setSourceUnit,
                   ),
                 ),

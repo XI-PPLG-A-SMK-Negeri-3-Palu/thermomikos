@@ -1,38 +1,120 @@
-# Thermomikos
+# Thermomikos — Konverter Suhu & Satuan Panjang
 
-Aplikasi konverter **Suhu** dan **Satuan Panjang** berbasis **Flutter** (*Android & Web*).
+**[Fitur Utama](#fitur-utama)** · **[Struktur Folder](#struktur-folder)** · **[Cara Menjalankan](#cara-menjalankan--membangun-apk)** · **[Pedoman Kontribusi](#pedoman-singkat-kontribusi)**
+
+---
+
+**Thermomikos** adalah aplikasi konverter **Suhu** dan **Satuan Panjang** lintas platform berbasis **Flutter** yang dikembangkan oleh **XI PPLG A — SMK Negeri 3 Palu**. Aplikasi ini dirancang untuk memberikan konversi satuan secara *real-time* dengan antarmuka dua panel (*split-canvas*) yang responsif di perangkat Android maupun Web/Desktop.
+
+Seluruh proyek dibangun menggunakan arsitektur terpisah antara lapisan *domain* (parser, mesin konversi, formatter), *state management* (`ChangeNotifier`), dan antarmuka Material 3 tanpa ketergantungan *package* eksternal yang berat.
+
+---
+
+## Tujuan Pengembangan
+
+1. **Konversi Cepat & Akurat:** Menyediakan alat bantu konversi satuan suhu dan panjang yang langsung menghitung saat pengguna mengetik, lengkap dengan rumus pembandingnya.
+2. **Arsitektur Bersih & Mudah Dipelajari:** Memisahkan logika perhitungan murni (`domain`), pengelolaan *state* (`state`), dan tampilan (`ui`) agar kode mudah dipahami, diuji, dan dikembangkan bersama.
+3. **Penanganan Input Aman:** Mencegah *crash* pada input kosong, angka negatif, pemisah desimal titik (`.`) maupun koma (`,`), hingga teks non-numerik dan *overflow*.
+4. **Antarmuka Responsif Lintas Perangkat:** Menyesuaikan tata letak layar penuh pada ponsel Android dan kartu terpusat (*framed card*) pada layar lebar (*web/desktop*).
+
+---
 
 ## Fitur Utama
 
-- **Dual-Mode Konverter**:
-  - **Suhu**: Celcius (`°C`), Fahrenheit (`°F`), Kelvin (`K`), Réaumur (`°R`).
-  - **Panjang**: Kilometer (`km`), Meter (`m`), Sentimeter (`cm`), Milimeter (`mm`), Inci (`in`), Kaki (`ft`), Mil (`mi`).
-- **Pembaruan Real-Time & Salin Cepat**: Hasil tampil otomatis saat mengetik, mengganti satuan via `DropdownButton`, atau menukar arah konversi via tombol tukar (`↑↓`). Ketuk hasil konversi untuk menyalin ke *clipboard*.
-- **Penanganan Input Aman**: Mendukung angka negatif, desimal bertanda titik (`.`) maupun koma (`,`), input kosong, serta menolak huruf/format ambigu tanpa *crash*.
-- **Pengaturan Ringkas**: Panel preferensi menggunakan `SegmentedButton` untuk beralih kategori, presisi desimal (`Auto`, `2 Desimal`, `4 Desimal`), dan bahasa tampilan (`Indonesia` / `English`).
+- **Dual-Mode Konverter**
+  - **Suhu:** Celcius (`°C`), Fahrenheit (`°F`), Kelvin (`K`), dan Réaumur (`°R`), dilengkapi peringatan otomatis untuk suhu di bawah nol mutlak (`0 K`).
+  - **Panjang:** Kilometer (`km`), Meter (`m`), Sentimeter (`cm`), Milimeter (`mm`), Inci (`in`), Kaki (`ft`), dan Mil (`mi`), dilengkapi peringatan untuk nilai panjang negatif.
+- **Pembaruan *Real-Time* & Salin Cepat** — Hasil konversi diperbarui langsung saat mengetik, mengganti satuan melalui `DropdownButton`, atau menukar arah konversi (*auto-swap* & tombol tukar `↑↓`). Ketuk area hasil atau tombol salin untuk menyalin ke *clipboard*.
+- **Penanganan Input & Pembersihan Cepat** — Mendukung angka negatif, tanda minus Unicode, desimal titik/koma, batas panjang karakter aman, serta tombol hapus cepat (`×`).
+- **Panel Preferensi Ringkas** — *Bottom sheet* dengan `SegmentedButton` untuk beralih kategori, mengatur presisi desimal (`Auto`, `2 Desimal`, `4 Desimal`), mengganti bahasa tampilan (`Indonesia` / `English`), serta melihat rumus aktif.
 
-## Struktur Proyek
+---
+
+## Stack Teknologi
+
+- **Framework:** Flutter (Material 3)
+- **Bahasa Pemrograman:** Dart (`^3.6.0`)
+- **State Management:** `ChangeNotifier` & `ListenableBuilder` bawaan Flutter
+- **Pengujian:** `flutter_test` (Unit Test & Widget Test)
+- **Target Platform:** Android (APK + Adaptive Icon) dan Web
+
+---
+
+## Struktur Folder
 
 ```text
-lib/
-├── main.dart
-├── app/
-│   ├── app.dart
-│   └── theme/app_theme.dart
-├── domain/
-│   ├── models/        # Enum kategori, satuan, bahasa, & model hasil
-│   └── services/      # InputParser, ConverterEngine, NumberFormatter
-├── state/
-│   └── converter_controller.dart
-└── ui/
-    ├── screens/       # Tata letak responsif ponsel & web
-    └── widgets/       # Header, InputPane, OutputPane, SwapSeamButton, dll.
+thermomikos/
+├── android/
+│   └── app/src/main/res/            # Konfigurasi Android & Adaptive Icon (Vector + Mipmap PNG)
+├── assets/
+│   └── icon/
+│       └── thermomikos_logo.svg     # Sumber logo vektor SVG Thermomikos
+├── lib/
+│   ├── main.dart                    # Titik masuk aplikasi
+│   ├── app/
+│   │   ├── app.dart                 # Konfigurasi root MaterialApp
+│   │   └── theme/app_theme.dart     # Palet warna Suhu/Panjang & durasi animasi
+│   ├── domain/
+│   │   ├── models/                  # Enum kategori, satuan, bahasa, & model hasil
+│   │   └── services/                # InputParser, ConverterEngine, NumberFormatter
+│   ├── state/
+│   │   └── converter_controller.dart # Pengelolaan state aktif per kategori & preferensi
+│   └── ui/
+│       ├── screens/                 # Tata letak responsif ponsel & web/desktop
+│       └── widgets/                 # Header, InputPane, OutputPane, SwapSeamButton, dll.
+├── test/
+│   ├── domain/                      # Unit test parser, engine, & formatter
+│   ├── state/                       # Unit test ConverterController
+│   └── ui/                          # Widget test interaksi layar & responsivitas
+├── pubspec.yaml
+└── README.md
 ```
 
-## Menjalankan & Menguji
+---
 
-```bash
-flutter analyze
-flutter test
-flutter run
-```
+## Cara Menjalankan & Membangun APK
+
+Pastikan **Flutter SDK** (dengan Dart `^3.6.0`) sudah terpasang di perangkat Anda.
+
+1. *Clone* repositori dan masuk ke direktori proyek:
+   ```bash
+   git clone https://github.com/XI-PPLG-A-SMK-Negeri-3-Palu/thermomikos.git
+   cd thermomikos
+   ```
+2. Unduh dependensi proyek:
+   ```bash
+   flutter pub get
+   ```
+3. Jalankan aplikasi di emulator, perangkat Android, atau browser:
+   ```bash
+   flutter run
+   ```
+4. Jalankan analisis kode dan seluruh pengujian otomatis:
+   ```bash
+   flutter analyze
+   flutter test
+   ```
+5. Bangun file APK *release* untuk perangkat Android:
+   ```bash
+   flutter build apk --release
+   ```
+   File APK hasil build tersimpan di `build/app/outputs/flutter-apk/app-release.apk`.
+
+---
+
+## Pedoman Singkat Kontribusi
+
+Kontribusi dan saran pengembangan sangat terbuka mengikuti standar kolaborasi organisasi **XI PPLG A — SMK Negeri 3 Palu**:
+
+- **Gunakan Cabang (*Branch*) Kerja:** Buat cabang terpisah untuk penambahan fitur atau perbaikan *bug* sebelum digabungkan melalui *Pull Request* ke cabang utama (`main`) sesuai alur **[GitHub Flow](https://docs.github.com/en/get-started/using-github/github-flow)**.
+- **Tulis Pesan *Commit* yang Jelas:** Gunakan deskripsi *commit* yang singkat dan terstruktur mengacu pada format **[Conventional Commits](https://www.conventionalcommits.org/id/v1.0.0/)** (misalnya `feat:`, `fix:`, atau `docs:`).
+- **Jaga Keamanan & Kebersihan Kode:** Pastikan kode lulus `flutter analyze` dan `flutter test`, serta jangan pernah mengunggah data sensitif maupun folder dependensi/hasil *build* (`build/`, `.dart_tool/`) dengan memanfaatkan konfigurasi **[File `.gitignore`](https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files)**.
+
+---
+
+## Informasi & Tautan
+
+- **Organisasi GitHub:** [github.com/XI-PPLG-A-SMK-Negeri-3-Palu](https://github.com/XI-PPLG-A-SMK-Negeri-3-Palu)
+- **Instagram Kelas:** [@xi_pplga](https://www.instagram.com/xi_pplga?jplx=ZDcwMmJ5bHJ3cmZt)
+- **Institusi:** [SMK Negeri 3 Palu](https://smkn3palu.sch.id/) — Program Keahlian Pengembangan Perangkat Lunak dan Gim (PPLG)
+- **Lokasi:** [Kota Palu, Sulawesi Tengah, Indonesia](https://www.google.com/maps/search/SMK+Negeri+3+Palu)
