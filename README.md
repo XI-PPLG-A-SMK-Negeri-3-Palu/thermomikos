@@ -1,12 +1,20 @@
 # Thermomikos — Konverter Suhu & Satuan Panjang
 
-**[Unduh APK (Releases)](https://github.com/XI-PPLG-A-SMK-Negeri-3-Palu/thermomikos/releases)** · **[Fitur Utama](#fitur-utama)** · **[Struktur Folder](#struktur-folder)** · **[Cara Menjalankan](#cara-menjalankan--membangun-apk)** · **[Pedoman Kontribusi](#pedoman-singkat-kontribusi)**
+**[Unduh APK (Releases)](https://github.com/XI-PPLG-A-SMK-Negeri-3-Palu/thermomikos/releases)** · **[Pratinjau](#pratinjau-tampilan)** · **[Fitur Utama](#fitur-utama)** · **[Struktur Folder](#struktur-folder)** · **[Cara Menjalankan](#cara-menjalankan--membangun-apk)** · **[Pedoman Kontribusi](#pedoman-singkat-kontribusi)**
 
 ---
 
-**Thermomikos** adalah aplikasi konverter **Suhu** dan **Satuan Panjang** lintas platform berbasis **Flutter** yang dikembangkan oleh **XI PPLG A — SMK Negeri 3 Palu**. Aplikasi ini dirancang untuk memberikan konversi satuan secara *real-time* dengan antarmuka dua panel (*split-canvas*) yang responsif di perangkat Android maupun Web/Desktop.
+**Thermomikos** adalah aplikasi konverter **Suhu** dan **Satuan Panjang** Android berbasis **Flutter** yang dikembangkan oleh **XI PPLG A — SMK Negeri 3 Palu**. Aplikasi ini dirancang untuk memberikan konversi satuan secara *real-time* dengan antarmuka dua panel (*split-canvas*) yang bersih dan nyaman digunakan di perangkat Android.
 
 Seluruh proyek dibangun menggunakan arsitektur terpisah antara lapisan *domain* (parser, mesin konversi, formatter), *state management* (`ChangeNotifier`), dan antarmuka Material 3 tanpa ketergantungan *package* eksternal yang berat.
+
+---
+
+## Pratinjau Tampilan
+
+| Konverter Suhu | Konverter Panjang | Panel Preferensi & Rumus |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/konverter-suhu.png" alt="Konverter Suhu Thermomikos" width="240" /> | <img src="docs/screenshots/konverter-panjang.png" alt="Konverter Panjang Thermomikos" width="240" /> | <img src="docs/screenshots/panel-preferensi.png" alt="Panel Preferensi Thermomikos" width="240" /> |
 
 ---
 
@@ -15,7 +23,7 @@ Seluruh proyek dibangun menggunakan arsitektur terpisah antara lapisan *domain* 
 1. **Konversi Cepat & Akurat:** Menyediakan alat bantu konversi satuan suhu dan panjang yang langsung menghitung saat pengguna mengetik, lengkap dengan rumus pembandingnya.
 2. **Arsitektur Bersih & Mudah Dipelajari:** Memisahkan logika perhitungan murni (`domain`), pengelolaan *state* (`state`), dan tampilan (`ui`) agar kode mudah dipahami, diuji, dan dikembangkan bersama.
 3. **Penanganan Input Aman:** Mencegah *crash* pada input kosong, angka negatif, pemisah desimal titik (`.`) maupun koma (`,`), hingga teks non-numerik dan *overflow*.
-4. **Antarmuka Responsif Lintas Perangkat:** Menyesuaikan tata letak layar penuh pada ponsel Android dan kartu terpusat (*framed card*) pada layar lebar (*web/desktop*).
+4. **Antarmuka Dua Panel yang Jelas:** Menyajikan panel atas dan bawah yang kontras agar perbandingan nilai asal dan hasil konversi langsung terbaca di layar ponsel Android.
 
 ---
 
@@ -36,7 +44,7 @@ Seluruh proyek dibangun menggunakan arsitektur terpisah antara lapisan *domain* 
 - **Bahasa Pemrograman:** Dart (`^3.6.0`)
 - **State Management:** `ChangeNotifier` & `ListenableBuilder` bawaan Flutter
 - **Pengujian:** `flutter_test` (Unit Test & Widget Test)
-- **Target Platform:** Android (APK + Adaptive Icon) dan Web
+- **Target Platform:** Android (APK + Adaptive Icon)
 
 ---
 
@@ -49,6 +57,8 @@ thermomikos/
 ├── assets/
 │   └── icon/
 │       └── thermomikos_logo.svg     # Sumber logo vektor SVG Thermomikos
+├── docs/
+│   └── screenshots/                 # Cuplikan tampilan Suhu, Panjang, & Panel Preferensi
 ├── lib/
 │   ├── main.dart                    # Titik masuk aplikasi
 │   ├── app/
@@ -60,12 +70,12 @@ thermomikos/
 │   ├── state/
 │   │   └── converter_controller.dart # Pengelolaan state aktif per kategori & preferensi
 │   └── ui/
-│       ├── screens/                 # Tata letak responsif ponsel & web/desktop
+│       ├── screens/                 # Tata letak dua panel konverter
 │       └── widgets/                 # Header, InputPane, OutputPane, AnimatedDropdownMenu, dll.
 ├── test/
 │   ├── domain/                      # Unit test parser, engine, & formatter
 │   ├── state/                       # Unit test ConverterController
-│   └── ui/                          # Widget test interaksi layar & responsivitas
+│   └── ui/                          # Widget test interaksi layar
 ├── pubspec.yaml
 └── README.md
 ```
@@ -74,7 +84,7 @@ thermomikos/
 
 ## Cara Menjalankan & Membangun APK
 
-Pastikan **Flutter SDK** (dengan Dart `^3.6.0`) sudah terpasang di perangkat Anda.
+Pastikan **Flutter SDK** (dengan Dart `^3.6.0`) dan **Android SDK** sudah terpasang di perangkat Anda.
 
 1. *Clone* repositori dan masuk ke direktori proyek:
    ```bash
@@ -85,7 +95,7 @@ Pastikan **Flutter SDK** (dengan Dart `^3.6.0`) sudah terpasang di perangkat And
    ```bash
    flutter pub get
    ```
-3. Jalankan aplikasi di emulator, perangkat Android, atau browser:
+3. Jalankan aplikasi di emulator atau perangkat Android:
    ```bash
    flutter run
    ```
@@ -118,4 +128,3 @@ Kontribusi dan saran pengembangan sangat terbuka mengikuti standar kolaborasi or
 - **Organisasi GitHub:** [github.com/XI-PPLG-A-SMK-Negeri-3-Palu](https://github.com/XI-PPLG-A-SMK-Negeri-3-Palu)
 - **Instagram Kelas:** [@xi_pplga](https://www.instagram.com/xi_pplga?jplx=ZDcwMmJ5bHJ3cmZt)
 - **Institusi:** [SMK Negeri 3 Palu](https://smkn3palu.sch.id/) — Program Keahlian Pengembangan Perangkat Lunak dan Gim (PPLG)
-- **Lokasi:** [Kota Palu, Sulawesi Tengah, Indonesia](https://www.google.com/maps/search/SMK+Negeri+3+Palu)
