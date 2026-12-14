@@ -39,9 +39,10 @@ class PreferencesSheet extends StatelessWidget {
         final bool isId = controller.language == AppLanguage.id;
         final ConverterPalette palette =
             ConverterPalette.forCategory(controller.category);
+        final bool isTopActive = controller.activeField == ActiveField.top;
         final String genericFormula = ConverterEngine.genericFormula(
-          from: controller.sourceUnit,
-          to: controller.targetUnit,
+          from: isTopActive ? controller.sourceUnit : controller.targetUnit,
+          to: isTopActive ? controller.targetUnit : controller.sourceUnit,
         );
 
         return SafeArea(

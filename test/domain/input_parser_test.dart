@@ -24,6 +24,9 @@ void main() {
       expect(InputParser.parse('36,5'), (status: ConversionStatus.valid, value: 36.5));
       expect(InputParser.parse('.25'), (status: ConversionStatus.valid, value: 0.25));
       expect(InputParser.parse('  100  '), (status: ConversionStatus.valid, value: 100.0));
+      expect(InputParser.parse('1e4'), (status: ConversionStatus.valid, value: 10000.0));
+      expect(InputParser.parse('1.5e-3'), (status: ConversionStatus.valid, value: 0.0015));
+      expect(InputParser.parse('2e+5'), (status: ConversionStatus.valid, value: 200000.0));
     });
 
     test('normalizes negative zero to positive zero', () {
@@ -42,7 +45,9 @@ void main() {
         '1,2.3',
         'NaN',
         'Infinity',
-        '1e4',
+        '1e',
+        '1e+',
+        'e5',
         '--5',
         '10 20',
       ]) {

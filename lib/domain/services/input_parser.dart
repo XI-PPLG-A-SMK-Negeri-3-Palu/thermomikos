@@ -3,7 +3,8 @@ import '../models/conversion_result.dart';
 class InputParser {
   InputParser._();
 
-  static final RegExp _strictNumberPattern = RegExp(r'^[+-]?(\d+\.?\d*|\.\d+)$');
+  static final RegExp _strictNumberPattern =
+      RegExp(r'^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$');
 
   static ({ConversionStatus status, double? value}) parse(String raw) {
     final String trimmed = raw.trim().replaceAll('\u2212', '-');

@@ -4,6 +4,7 @@ class NumberFormatter {
   NumberFormatter._();
 
   static const double _zeroEpsilon = 1e-12;
+  static final RegExp _trailingZerosPattern = RegExp(r'\.?0+$');
 
   static String format(
     double value, {
@@ -67,6 +68,6 @@ class NumberFormatter {
     if (!numberText.contains('.')) {
       return numberText;
     }
-    return numberText.replaceFirst(RegExp(r'\.?0+$'), '');
+    return numberText.replaceFirst(_trailingZerosPattern, '');
   }
 }
